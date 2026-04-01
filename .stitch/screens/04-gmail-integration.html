@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Lighthaus AI - Gmail Integration</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&amp;family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400;1,700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              "outline-variant": "#454652",
+              "surface-container-highest": "#2d3449",
+              "on-tertiary": "#3c2f00",
+              "surface-variant": "#2d3449",
+              "surface-tint": "#97cbff",
+              "secondary-fixed-dim": "#c4c7ca",
+              "on-secondary": "#2d3133",
+              "on-primary": "#003354",
+              "surface-bright": "#31394d",
+              "background": "#0b1326",
+              "secondary-fixed": "#e0e3e6",
+              "secondary-container": "#43474a",
+              "primary": "#97cbff",
+              "on-primary-container": "#3c9ee9",
+              "on-primary-fixed": "#001d33",
+              "inverse-surface": "#dae2fd",
+              "on-tertiary-container": "#4e3e00",
+              "on-error-container": "#ffdad6",
+              "on-error": "#690005",
+              "on-secondary-fixed": "#181c1e",
+              "error-container": "#93000a",
+              "surface": "#0b1326",
+              "inverse-primary": "#00639c",
+              "on-tertiary-fixed": "#231b00",
+              "on-tertiary-fixed-variant": "#564500",
+              "error": "#ffb4ab",
+              "tertiary-fixed": "#ffe082",
+              "surface-container-lowest": "#060e20",
+              "surface-container-high": "#222a3d",
+              "outline": "#908f9d",
+              "secondary": "#c4c7ca",
+              "primary-fixed": "#cee5ff",
+              "tertiary": "#ecc328",
+              "primary-fixed-dim": "#97cbff",
+              "on-primary-fixed-variant": "#004a77",
+              "on-secondary-container": "#b2b5b8",
+              "primary-container": "#003253",
+              "surface-container-low": "#131b2e",
+              "on-surface": "#dae2fd",
+              "tertiary-container": "#cea700",
+              "tertiary-fixed-dim": "#ecc228",
+              "surface-container": "#171f33"
+            },
+            fontFamily: {
+              "headline": ["Lexend"],
+              "body": ["Atkinson Hyperlegible"],
+              "label": ["Atkinson Hyperlegible"]
+            },
+            borderRadius: {"DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px"},
+          },
+        },
+      }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        body {
+            background-color: #0b1326;
+            color: #dae2fd;
+            font-family: 'Atkinson Hyperlegible', sans-serif;
+        }
+        .glass-panel {
+            background: rgba(45, 52, 73, 0.4);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(144, 143, 157, 0.15);
+        }
+    </style>
+</head>
+<body class="overflow-hidden">
+<div class="flex h-screen">
+<!-- SideNavBar (Shared Component) -->
+<aside class="flex flex-col h-full py-6 bg-[#131b2e] text-[#97cbff] font-['Atkinson_Hyperlegible'] text-sm font-medium docked left-0 h-screen w-64 border-r border-[#454652]/15">
+<div class="px-6 mb-10 flex flex-col gap-1">
+<span class="text-[#97cbff] font-['Lexend'] font-bold text-lg">Lighthaus AI</span>
+<span class="text-[#dae2fd] opacity-40 text-[10px] tracking-widest uppercase">The Cognitive Sanctuary</span>
+</div>
+<nav class="flex-1 px-2 space-y-1">
+<a class="flex items-center gap-3 text-[#dae2fd] opacity-60 px-4 py-3 mb-2 hover:bg-[#222a3d]/50 hover:opacity-100 transition-all translate-x-1 active:translate-x-0" href="#">
+<span class="material-symbols-outlined" data-icon="dashboard">dashboard</span>
+<span>Dashboard</span>
+</a>
+<a class="flex items-center gap-3 text-[#dae2fd] opacity-60 px-4 py-3 mb-2 hover:bg-[#222a3d]/50 hover:opacity-100 transition-all translate-x-1 active:translate-x-0" href="#">
+<span class="material-symbols-outlined" data-icon="psychology">psychology</span>
+<span>Brain</span>
+</a>
+<a class="flex items-center gap-3 text-[#dae2fd] opacity-60 px-4 py-3 mb-2 hover:bg-[#222a3d]/50 hover:opacity-100 transition-all translate-x-1 active:translate-x-0" href="#">
+<span class="material-symbols-outlined" data-icon="handshake">handshake</span>
+<span>Promises</span>
+</a>
+<a class="flex items-center gap-3 text-[#dae2fd] opacity-60 px-4 py-3 mb-2 hover:bg-[#222a3d]/50 hover:opacity-100 transition-all translate-x-1 active:translate-x-0" href="#">
+<span class="material-symbols-outlined" data-icon="account_tree">account_tree</span>
+<span>Projects</span>
+</a>
+<a class="flex items-center gap-3 text-[#dae2fd] opacity-60 px-4 py-3 mb-2 hover:bg-[#222a3d]/50 hover:opacity-100 transition-all translate-x-1 active:translate-x-0" href="#">
+<span class="material-symbols-outlined" data-icon="calendar_today">calendar_today</span>
+<span>Calendar</span>
+</a>
+<!-- ACTIVE TAB: Gmail -->
+<a class="flex items-center gap-3 bg-[#222a3d] text-[#97cbff] border-l-4 border-[#97cbff] font-bold px-4 py-3 mb-2 transition-all translate-x-1 active:translate-x-0" href="#">
+<span class="material-symbols-outlined" data-icon="mail">mail</span>
+<span>Gmail</span>
+</a>
+<a class="flex items-center gap-3 text-[#dae2fd] opacity-60 px-4 py-3 mb-2 hover:bg-[#222a3d]/50 hover:opacity-100 transition-all translate-x-1 active:translate-x-0" href="#">
+<span class="material-symbols-outlined" data-icon="settings">settings</span>
+<span>Settings</span>
+</a>
+</nav>
+<div class="px-4 mt-auto">
+<button class="w-full py-4 rounded-full bg-primary text-on-primary font-headline font-bold flex items-center justify-center gap-2 hover:opacity-90 transition-opacity">
+<span class="material-symbols-outlined" data-icon="add">add</span>
+                    New Session
+                </button>
+</div>
+</aside>
+<!-- Main Canvas -->
+<main class="flex-1 flex flex-col relative overflow-hidden bg-surface">
+<!-- TopAppBar (Shared Component) -->
+<header class="flex justify-between items-center w-full px-8 py-4 bg-[#0b1326] z-50">
+<div class="flex items-center gap-8">
+<h1 class="text-[#97cbff] font-['Lexend'] font-bold text-2xl tracking-tight">AI Triage</h1>
+<div class="hidden md:flex gap-6">
+<span class="text-[#97cbff] border-b-2 border-[#97cbff] pb-1 font-headline text-sm font-medium">Important</span>
+<span class="text-[#dae2fd] opacity-70 font-headline text-sm font-medium">Promises Found</span>
+<span class="text-[#dae2fd] opacity-70 font-headline text-sm font-medium">Drafts</span>
+</div>
+</div>
+<div class="flex items-center gap-6">
+<div class="flex items-center gap-4 text-[#dae2fd]">
+<span class="material-symbols-outlined p-2 rounded-lg hover:bg-[#222a3d] transition-colors cursor-pointer" data-icon="mic">mic</span>
+<span class="material-symbols-outlined p-2 rounded-lg hover:bg-[#222a3d] transition-colors cursor-pointer" data-icon="emergency_recording">emergency_recording</span>
+<span class="material-symbols-outlined p-2 rounded-lg text-error hover:bg-[#222a3d] transition-colors cursor-pointer" data-icon="fiber_manual_record">fiber_manual_record</span>
+</div>
+<div class="h-10 w-10 rounded-full overflow-hidden bg-surface-container-highest border border-outline-variant/30">
+<img alt="User profile" class="w-full h-full object-cover" data-alt="professional portrait of a creative professional in soft lighting with blue and amber ambient highlights" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCJy9-2BxlGbvXOg7FAzVWR5QSNqc_6Q8B5HYy0FdVxxiOvsH0N3uuEC7rL4WC78OPYUFlCZjhz8YdVzoC2k3a_AhDCQF7TQ4s0pG3miOce9Br3g-DlSs0SgDShkN4ihZackZakytee8YvE9ERXmyq-nt1pYHowtmFsiAPTTfxm5-S8KEiZJiZXexbRwyfHKhNvm9yQa2yYXhDKW38Y-6ZO9wP_tzWRhCmvJkrYK3eZikANASMiqJuZb9ZdaI_4CPtHfMQgML8O1NZ9"/>
+</div>
+</div>
+</header>
+<!-- Scrollable Content -->
+<div class="flex-1 overflow-y-auto px-8 py-10 space-y-12">
+<!-- Hero Section: AI Insights -->
+<section class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+<div class="lg:col-span-2 glass-panel rounded-xl p-8 flex flex-col justify-center gap-6">
+<div>
+<span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary-container text-primary font-headline text-xs font-bold mb-4">
+<span class="material-symbols-outlined text-xs" data-icon="auto_awesome">auto_awesome</span>
+                                COGNITIVE STATUS
+                            </span>
+<h2 class="font-headline text-3xl font-bold text-on-surface leading-tight">
+                                You have 4 high-priority items that align with your <span class="text-tertiary">Current Promises</span>.
+                            </h2>
+</div>
+<div class="flex gap-4">
+<button class="px-6 py-3 rounded-full bg-primary text-on-primary font-headline font-bold text-sm">Review All</button>
+<button class="px-6 py-3 rounded-full bg-surface-container-highest border border-outline-variant/15 font-headline font-bold text-sm">Quiet Mode</button>
+</div>
+</div>
+<div class="glass-panel rounded-xl p-8 flex flex-col items-center justify-center text-center">
+<div class="w-24 h-24 rounded-full border-4 border-primary/20 flex items-center justify-center mb-4 relative">
+<div class="absolute inset-0 rounded-full border-t-4 border-primary animate-pulse"></div>
+<span class="font-headline text-2xl font-bold text-primary">92%</span>
+</div>
+<p class="font-headline font-bold text-on-surface">Focus Score</p>
+<p class="text-on-surface-variant text-sm mt-2">Communication density is low. Ideal time for deep work.</p>
+</div>
+</section>
+<!-- Triage List -->
+<section class="space-y-6">
+<div class="flex items-end justify-between px-2">
+<h3 class="font-headline text-xl font-bold text-on-surface">Inbox Triage</h3>
+<span class="text-sm font-label text-on-surface-variant font-bold tracking-widest uppercase">4 Unread Insights</span>
+</div>
+<!-- Email Item 1 -->
+<div class="glass-panel rounded-xl p-8 hover:bg-[#222a3d]/50 transition-all border-l-4 border-tertiary">
+<div class="flex flex-col md:flex-row gap-8 items-start">
+<div class="flex-1 space-y-4">
+<div class="flex items-center gap-4">
+<div class="w-10 h-10 rounded-full bg-surface-container-highest flex items-center justify-center font-headline font-bold text-primary">JD</div>
+<div>
+<p class="font-headline font-bold text-on-surface">Jordan Draper <span class="text-on-surface-variant font-normal ml-2">jordan@design-studio.io</span></p>
+<p class="text-xs font-label text-on-surface-variant uppercase tracking-widest mt-1">Lighthaus UI Project Proposal</p>
+</div>
+<span class="ml-auto px-3 py-1 rounded bg-tertiary-container/20 text-tertiary text-[10px] font-bold uppercase tracking-widest">Promise Match</span>
+</div>
+<div class="pl-14">
+<h4 class="font-headline text-lg font-bold text-primary mb-2">Subject: Finalizing the 2024 Visual System Roadmap</h4>
+<p class="text-lg leading-relaxed text-on-surface/90">
+                                        Following up on our call. I've drafted the components you requested for the "Cognitive Sanctuary" design system. We need to finalize the primary color tokens by Friday to hit the sprint target. Are you available for a 15-minute sync?
+                                    </p>
+</div>
+</div>
+<div class="flex md:flex-col gap-3 w-full md:w-auto">
+<button class="flex-1 md:flex-none flex items-center justify-center gap-3 px-6 py-3 rounded-full bg-surface-container-lowest border border-outline-variant/20 hover:bg-surface-container-highest transition-colors">
+<span class="material-symbols-outlined text-primary" data-icon="handshake">handshake</span>
+<span class="text-sm font-bold">Mark as Promise</span>
+</button>
+<button class="flex-1 md:flex-none flex items-center justify-center gap-3 px-6 py-3 rounded-full bg-surface-container-lowest border border-outline-variant/20 hover:bg-surface-container-highest transition-colors">
+<span class="material-symbols-outlined text-on-surface-variant" data-icon="reply">reply</span>
+<span class="text-sm font-bold">Reply</span>
+</button>
+<button class="flex-1 md:flex-none flex items-center justify-center gap-3 px-6 py-3 rounded-full bg-surface-container-lowest border border-outline-variant/20 hover:bg-surface-container-highest transition-colors">
+<span class="material-symbols-outlined text-on-surface-variant" data-icon="archive">archive</span>
+<span class="text-sm font-bold">Archive</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Email Item 2 -->
+<div class="glass-panel rounded-xl p-8 hover:bg-[#222a3d]/50 transition-all border-l-4 border-outline-variant/50">
+<div class="flex flex-col md:flex-row gap-8 items-start">
+<div class="flex-1 space-y-4">
+<div class="flex items-center gap-4">
+<div class="w-10 h-10 rounded-full bg-surface-container-highest flex items-center justify-center font-headline font-bold text-primary">SC</div>
+<div>
+<p class="font-headline font-bold text-on-surface">Sarah Chen <span class="text-on-surface-variant font-normal ml-2">s.chen@future-ops.com</span></p>
+<p class="text-xs font-label text-on-surface-variant uppercase tracking-widest mt-1">Infrastructure Update</p>
+</div>
+</div>
+<div class="pl-14">
+<h4 class="font-headline text-lg font-bold text-primary mb-2">Subject: System migration completed successfully</h4>
+<p class="text-lg leading-relaxed text-on-surface/90">
+                                        The migration to the new high-performance servers is complete. All systems are running at optimal capacity. Focus scores across the team have increased by 12% since the update. Let me know if you want to see the analytics report.
+                                    </p>
+</div>
+</div>
+<div class="flex md:flex-col gap-3 w-full md:w-auto">
+<button class="flex-1 md:flex-none flex items-center justify-center gap-3 px-6 py-3 rounded-full bg-surface-container-lowest border border-outline-variant/20 hover:bg-surface-container-highest transition-colors">
+<span class="material-symbols-outlined text-on-surface-variant" data-icon="schedule">schedule</span>
+<span class="text-sm font-bold">Snooze</span>
+</button>
+<button class="flex-1 md:flex-none flex items-center justify-center gap-3 px-6 py-3 rounded-full bg-surface-container-lowest border border-outline-variant/20 hover:bg-surface-container-highest transition-colors">
+<span class="material-symbols-outlined text-on-surface-variant" data-icon="reply">reply</span>
+<span class="text-sm font-bold">Reply</span>
+</button>
+<button class="flex-1 md:flex-none flex items-center justify-center gap-3 px-6 py-3 rounded-full bg-surface-container-lowest border border-outline-variant/20 hover:bg-surface-container-highest transition-colors">
+<span class="material-symbols-outlined text-on-surface-variant" data-icon="archive">archive</span>
+<span class="text-sm font-bold">Archive</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Email Item 3 (Small/Compact Preview) -->
+<div class="glass-panel rounded-xl p-8 hover:bg-[#222a3d]/50 transition-all border-l-4 border-primary">
+<div class="flex flex-col md:flex-row gap-8 items-start">
+<div class="flex-1 space-y-4">
+<div class="flex items-center gap-4">
+<div class="w-10 h-10 rounded-full bg-surface-container-highest flex items-center justify-center font-headline font-bold text-primary">HR</div>
+<div>
+<p class="font-headline font-bold text-on-surface">Henry Rivera <span class="text-on-surface-variant font-normal ml-2">henry@quantum-dev.net</span></p>
+<p class="text-xs font-label text-on-surface-variant uppercase tracking-widest mt-1">Dev Support</p>
+</div>
+<span class="ml-auto px-3 py-1 rounded bg-primary-container/20 text-primary text-[10px] font-bold uppercase tracking-widest">Urgent: Tech Task</span>
+</div>
+<div class="pl-14">
+<h4 class="font-headline text-lg font-bold text-primary mb-2">Subject: API Keys for Lighthaus Integration</h4>
+<p class="text-lg leading-relaxed text-on-surface/90">
+                                        I've sent over the sandbox credentials you needed for testing the mail triage algorithm. They will expire in 24 hours.
+                                    </p>
+</div>
+</div>
+<div class="flex md:flex-col gap-3 w-full md:w-auto">
+<button class="flex-1 md:flex-none flex items-center justify-center gap-3 px-6 py-3 rounded-full bg-surface-container-lowest border border-outline-variant/20 hover:bg-surface-container-highest transition-colors text-primary">
+<span class="material-symbols-outlined" data-icon="bolt">bolt</span>
+<span class="text-sm font-bold">Quick Action</span>
+</button>
+<button class="flex-1 md:flex-none flex items-center justify-center gap-3 px-6 py-3 rounded-full bg-surface-container-lowest border border-outline-variant/20 hover:bg-surface-container-highest transition-colors">
+<span class="material-symbols-outlined text-on-surface-variant" data-icon="archive">archive</span>
+<span class="text-sm font-bold">Archive</span>
+</button>
+</div>
+</div>
+</div>
+</section>
+<!-- Bottom Spacer for Footer -->
+<div class="h-16"></div>
+</div>
+<!-- Footer (Shared Component) -->
+<footer class="flex justify-between items-center w-full px-8 py-3 z-40 bg-[#0b1326] border-t border-[#454652]/15 text-[#ecc328] font-['Atkinson_Hyperlegible'] text-[10px] font-bold tracking-widest uppercase">
+<div class="flex items-center gap-8">
+<span>© 2024 Lighthaus AI. All systems optimal.</span>
+</div>
+<div class="flex gap-6 items-center">
+<span class="text-[#dae2fd] opacity-40 hover:text-[#97cbff] transition-opacity cursor-pointer">Session Stats: 4.2h</span>
+<span class="text-[#dae2fd] opacity-40 hover:text-[#97cbff] transition-opacity cursor-pointer">Focus Score: 92%</span>
+<span class="text-[#dae2fd] opacity-40 hover:text-[#97cbff] transition-opacity cursor-pointer">Privacy Policy</span>
+</div>
+</footer>
+</main>
+</div>
+</body></html>

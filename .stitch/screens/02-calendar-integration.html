@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Calendar | Lighthaus AI</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700;800&amp;family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400;1,700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "outline-variant": "#454652",
+                        "surface-container-highest": "#2d3449",
+                        "on-tertiary": "#3c2f00",
+                        "surface-variant": "#2d3449",
+                        "surface-tint": "#97cbff",
+                        "secondary-fixed-dim": "#c4c7ca",
+                        "on-secondary": "#2d3133",
+                        "on-primary": "#003354",
+                        "surface-bright": "#31394d",
+                        "background": "#0b1326",
+                        "secondary-fixed": "#e0e3e6",
+                        "secondary-container": "#43474a",
+                        "primary": "#97cbff",
+                        "on-primary-container": "#3c9ee9",
+                        "on-primary-fixed": "#001d33",
+                        "inverse-surface": "#dae2fd",
+                        "on-tertiary-container": "#4e3e00",
+                        "on-error-container": "#ffdad6",
+                        "on-error": "#690005",
+                        "on-secondary-fixed": "#181c1e",
+                        "error-container": "#93000a",
+                        "surface": "#0b1326",
+                        "inverse-primary": "#00639c",
+                        "on-tertiary-fixed": "#231b00",
+                        "on-tertiary-fixed-variant": "#564500",
+                        "error": "#ffb4ab",
+                        "tertiary-fixed": "#ffe082",
+                        "surface-container-lowest": "#060e20",
+                        "surface-container-high": "#222a3d",
+                        "outline": "#908f9d",
+                        "secondary": "#c4c7ca",
+                        "primary-fixed": "#cee5ff",
+                        "tertiary": "#ecc328",
+                        "primary-fixed-dim": "#97cbff",
+                        "on-primary-fixed-variant": "#004a77",
+                        "on-secondary-container": "#b2b5b8",
+                        "primary-container": "#003253",
+                        "surface-container-low": "#131b2e",
+                        "on-surface": "#dae2fd",
+                        "tertiary-container": "#cea700",
+                        "tertiary-fixed-dim": "#ecc228",
+                        "surface-container": "#171f33"
+                    },
+                    fontFamily: {
+                        "headline": ["Lexend"],
+                        "body": ["Atkinson Hyperlegible"],
+                        "label": ["Atkinson Hyperlegible"]
+                    },
+                    borderRadius: {"DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px"},
+                },
+            },
+        }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+            vertical-align: middle;
+        }
+        body {
+            background-color: #0b1326;
+            color: #dae2fd;
+            font-family: 'Atkinson Hyperlegible', sans-serif;
+        }
+        .glass-panel {
+            background: rgba(34, 42, 61, 0.6);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(69, 70, 82, 0.15);
+        }
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #0b1326;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #454652;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body class="flex overflow-hidden h-screen">
+<!-- SideNavBar (Authority: Shared Components JSON) -->
+<aside class="hidden md:flex flex-col h-full py-6 bg-[#131b2e] text-[#97cbff] font-['Atkinson_Hyperlegible'] text-sm font-medium docked left-0 h-screen w-64 border-r border-[#454652]/15">
+<div class="px-6 mb-10 flex items-center gap-3">
+<div class="w-10 h-10 rounded-xl bg-primary-container flex items-center justify-center">
+<span class="material-symbols-outlined text-primary" style="font-variation-settings: 'FILL' 1;">light</span>
+</div>
+<div>
+<h1 class="text-[#97cbff] font-['Lexend'] font-bold text-lg leading-tight">Lighthaus AI</h1>
+<p class="text-[10px] opacity-60 tracking-widest uppercase">The Cognitive Sanctuary</p>
+</div>
+</div>
+<nav class="flex-1 px-4">
+<div class="mb-4">
+<button class="w-full bg-primary text-on-primary rounded-full py-3 px-6 flex items-center justify-center gap-2 font-headline font-bold scale-95 active:scale-90 transition-transform">
+<span class="material-symbols-outlined">add</span>
+                    New Session
+                </button>
+</div>
+<div class="space-y-1">
+<a class="text-[#dae2fd] opacity-60 px-4 py-3 mb-2 flex items-center gap-4 hover:bg-[#222a3d]/50 hover:opacity-100 transition-all translate-x-1 active:translate-x-0" href="#">
+<span class="material-symbols-outlined">dashboard</span>
+                    Dashboard
+                </a>
+<a class="text-[#dae2fd] opacity-60 px-4 py-3 mb-2 flex items-center gap-4 hover:bg-[#222a3d]/50 hover:opacity-100 transition-all translate-x-1 active:translate-x-0" href="#">
+<span class="material-symbols-outlined">psychology</span>
+                    Brain
+                </a>
+<a class="text-[#dae2fd] opacity-60 px-4 py-3 mb-2 flex items-center gap-4 hover:bg-[#222a3d]/50 hover:opacity-100 transition-all translate-x-1 active:translate-x-0" href="#">
+<span class="material-symbols-outlined">handshake</span>
+                    Promises
+                </a>
+<a class="text-[#dae2fd] opacity-60 px-4 py-3 mb-2 flex items-center gap-4 hover:bg-[#222a3d]/50 hover:opacity-100 transition-all translate-x-1 active:translate-x-0" href="#">
+<span class="material-symbols-outlined">account_tree</span>
+                    Projects
+                </a>
+<!-- ACTIVE NAVIGATION: Calendar -->
+<a class="bg-[#222a3d] text-[#97cbff] border-l-4 border-[#97cbff] font-bold px-4 py-3 mb-2 flex items-center gap-4 translate-x-1 active:translate-x-0 transition-transform" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">calendar_today</span>
+                    Calendar
+                </a>
+<a class="text-[#dae2fd] opacity-60 px-4 py-3 mb-2 flex items-center gap-4 hover:bg-[#222a3d]/50 hover:opacity-100 transition-all translate-x-1 active:translate-x-0" href="#">
+<span class="material-symbols-outlined">mail</span>
+                    Gmail
+                </a>
+<a class="text-[#dae2fd] opacity-60 px-4 py-3 mb-2 flex items-center gap-4 hover:bg-[#222a3d]/50 hover:opacity-100 transition-all translate-x-1 active:translate-x-0" href="#">
+<span class="material-symbols-outlined">settings</span>
+                    Settings
+                </a>
+</div>
+</nav>
+<div class="px-8 py-3 text-[#ecc328] font-['Atkinson_Hyperlegible'] text-[10px] font-bold tracking-widest uppercase flex flex-col gap-1 border-t border-[#454652]/15">
+<span class="opacity-100 transition-opacity">Focus Score: 92%</span>
+<span class="opacity-100 transition-opacity">All systems optimal.</span>
+</div>
+</aside>
+<!-- Main Content Canvas -->
+<main class="flex-1 flex flex-col min-w-0 bg-surface overflow-hidden relative">
+<!-- TopAppBar (Authority: Shared Components JSON) -->
+<header class="bg-[#0b1326] flex justify-between items-center w-full px-8 py-4 docked full-width top-0 z-50">
+<div class="flex items-center gap-8">
+<span class="text-[#97cbff] font-['Lexend'] font-bold text-xl tracking-tight">Lighthaus AI</span>
+<nav class="hidden lg:flex items-center gap-6">
+<span class="text-[#97cbff] border-b-2 border-[#97cbff] pb-1 font-headline font-bold cursor-pointer">Day</span>
+<span class="text-[#dae2fd] opacity-70 hover:bg-[#222a3d] hover:text-[#97cbff] transition-colors duration-200 cursor-pointer">Week</span>
+<span class="text-[#dae2fd] opacity-70 hover:bg-[#222a3d] hover:text-[#97cbff] transition-colors duration-200 cursor-pointer">Month</span>
+</nav>
+</div>
+<div class="flex items-center gap-4">
+<div class="flex items-center gap-2 bg-surface-container-low px-4 py-2 rounded-full border border-outline-variant/15">
+<span class="w-2 h-2 rounded-full bg-tertiary animate-pulse"></span>
+<span class="text-xs font-label text-on-surface/60">Synced with Google</span>
+</div>
+<div class="flex items-center gap-2">
+<button class="p-2 rounded-full text-[#dae2fd] hover:bg-[#222a3d] transition-colors duration-200 active:scale-90">
+<span class="material-symbols-outlined">mic</span>
+</button>
+<button class="p-2 rounded-full text-[#dae2fd] hover:bg-[#222a3d] transition-colors duration-200 active:scale-90">
+<span class="material-symbols-outlined">emergency_recording</span>
+</button>
+<button class="p-2 rounded-full text-error hover:bg-error/10 transition-colors duration-200 active:scale-90">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">fiber_manual_record</span>
+</button>
+</div>
+<div class="ml-4 w-10 h-10 rounded-full bg-surface-container-highest border border-outline-variant/30 flex items-center justify-center overflow-hidden">
+<img alt="User profile" class="w-full h-full object-cover" data-alt="professional portrait of a person in a minimalist high-tech studio with soft blue ambient lighting" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAU0a7e_9BoOpZg5jPiKQyh2XLYqIo3_UK6OXzBciNp6IBqzqPDuxL72y9I4RhK_oDU7Tf2BKFtcN66goN1OiaQ_8lfNmcFwEKA7tnkurwk80d5yH68Ek8qd7W-SUFIf3Fup90b6jhplA3M4TwQLUgAqAyH6hzzpLJS3vEkitVPg1y7bFyd4G85UNCA7_37vcnVsDSgOGZ4r8ovl1FoHykze2HxvcSu9dMLnAF8sOUdhRQe8y_gMjop5i6oCXrfzJLuM3nTbTLP4pPK"/>
+</div>
+</div>
+</header>
+<!-- Calendar Body (Asymmetric Layout) -->
+<div class="flex-1 overflow-hidden grid grid-cols-12 gap-0">
+<!-- Left Column: Daily Focus (Large, Scannable) -->
+<section class="col-span-12 lg:col-span-8 flex flex-col p-8 custom-scrollbar overflow-y-auto">
+<div class="mb-10">
+<div class="flex items-baseline gap-4 mb-2">
+<h2 class="text-5xl font-headline font-extrabold text-on-surface tracking-tight">Monday</h2>
+<span class="text-3xl font-headline font-light text-primary/60 tracking-tight">Oct 28</span>
+</div>
+<p class="text-on-surface/50 font-body text-lg">3 sessions scheduled today. Focus remains high.</p>
+</div>
+<!-- Time Grid -->
+<div class="space-y-12 relative border-l border-outline-variant/15 ml-4 pl-8">
+<!-- Current Time Indicator -->
+<div class="absolute -left-[5px] top-[140px] w-2.5 h-2.5 rounded-full bg-primary shadow-[0_0_15px_rgba(151,203,255,0.5)] z-10"></div>
+<div class="absolute left-0 top-[145px] w-full border-t border-primary/30 z-0"></div>
+<!-- Hour Block -->
+<div class="relative group">
+<span class="absolute -left-20 top-0 text-xs font-label text-on-surface/30 tracking-widest uppercase">09:00 AM</span>
+<div class="glass-panel rounded-xl p-6 transition-all hover:translate-x-2">
+<div class="flex justify-between items-start mb-4">
+<span class="bg-primary-container text-primary px-3 py-1 rounded-full text-[10px] font-label uppercase tracking-widest">Deep Work</span>
+<span class="text-xs text-on-surface/40 font-body">60 min</span>
+</div>
+<h3 class="text-xl font-headline font-bold text-on-surface mb-1">Architecture Review</h3>
+<p class="text-on-surface/60 font-body leading-relaxed">Reviewing the cognitive flow of the Sanctuary system with the lead architect.</p>
+</div>
+</div>
+<!-- Hour Block (Focus Gap) -->
+<div class="relative py-8">
+<span class="absolute -left-20 top-8 text-xs font-label text-on-surface/30 tracking-widest uppercase">10:00 AM</span>
+<div class="flex items-center gap-4 text-on-surface/20 italic font-body">
+<span class="material-symbols-outlined text-sm">potted_plant</span>
+<span>Scheduled Mindfulness Buffer</span>
+</div>
+</div>
+<!-- Hour Block (Active Event) -->
+<div class="relative group">
+<span class="absolute -left-20 top-0 text-xs font-label text-primary tracking-widest uppercase font-bold">11:00 AM</span>
+<div class="bg-primary/10 border border-primary/20 rounded-xl p-6 shadow-2xl transition-all hover:translate-x-2">
+<div class="flex justify-between items-start mb-4">
+<div class="flex items-center gap-2">
+<span class="bg-primary text-on-primary px-3 py-1 rounded-full text-[10px] font-label uppercase tracking-widest">Current Session</span>
+<span class="w-2 h-2 rounded-full bg-primary animate-pulse"></span>
+</div>
+<span class="text-xs text-primary font-bold font-body">Remaining: 24m</span>
+</div>
+<h3 class="text-xl font-headline font-bold text-on-surface mb-1">Lighthaus UI Design Sprint</h3>
+<div class="flex items-center gap-4 mt-4">
+<div class="flex -space-x-2">
+<div class="w-8 h-8 rounded-full border-2 border-surface bg-surface-container-high" title="Team Member 1">
+<img alt="Avatar" class="w-full h-full rounded-full" data-alt="close-up portrait of creative professional with neutral expression soft lighting" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAACwlOO7W_SmLjJBaQuAhINofRhh7dVpbmKnlmsJu7jJYI9hEElrnq8i0MMt-sW-kexjuigIjYkPEd4SH-ffEJERfDItrNxvzhz9XN5h_Jq72beRzQxLQPoqEyp9JJlRhxC0KJrv1Dt3Amy67tkMZKYm2YSOn1RjOQjOBfifUcYBA9iXNfYGAk5XGPyFIgtZQi05W_wMx_NIsD7e_INZZPrGyuV7LDVhCQ4n2zfpzbFdzpeUBpPs9Stm7LxccoukG61oSAxsZdZWZ0"/>
+</div>
+<div class="w-8 h-8 rounded-full border-2 border-surface bg-surface-container-high" title="Team Member 2">
+<img alt="Avatar" class="w-full h-full rounded-full" data-alt="smiling face of design director warm studio lighting background" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAJga5r6fNCUVyg35XLZvTlTYSy5fdbmZLyy0zFHTobbser9wWp8H-PCTixoQsjySbMMLTZ4mU47uEqfX4FSS8aFGRgTTpeRg8fEh7uWSpyvdmYNeRf0QDDwnbEzZoARObzDeHDzlnvWXW_X1xy3MLdLnnsm_hoR7kv2GoDmVTPwgfVlmdFnZvlIRQHnMLFZXCvdQFWngg3Iw06a4CJcXxMBS8swd3LJX5ZBbWsb3FBEs0z0YvyxdDfS_eGAm6sp4kLOJRktMt3pFGb"/>
+</div>
+</div>
+<button class="text-xs font-bold text-primary flex items-center gap-1">
+<span class="material-symbols-outlined text-sm">video_call</span>
+                                    Join Google Meet
+                                </button>
+</div>
+</div>
+</div>
+<!-- Hour Block -->
+<div class="relative group">
+<span class="absolute -left-20 top-0 text-xs font-label text-on-surface/30 tracking-widest uppercase">01:00 PM</span>
+<div class="glass-panel rounded-xl p-6 transition-all hover:translate-x-2">
+<div class="flex justify-between items-start mb-4">
+<span class="bg-tertiary/20 text-tertiary px-3 py-1 rounded-full text-[10px] font-label uppercase tracking-widest">External Meeting</span>
+<span class="text-xs text-on-surface/40 font-body">45 min</span>
+</div>
+<h3 class="text-xl font-headline font-bold text-on-surface mb-1">Stakeholder Sync</h3>
+<p class="text-on-surface/60 font-body leading-relaxed">Presenting the accessibility metrics and neurodiversity roadmap.</p>
+</div>
+</div>
+</div>
+</section>
+<!-- Right Column: Agenda & Context -->
+<section class="hidden lg:flex col-span-4 bg-surface-container-low border-l border-outline-variant/15 flex-col p-8 overflow-y-auto custom-scrollbar">
+<!-- Quick Sync Control -->
+<div class="flex justify-between items-center mb-10">
+<h3 class="font-headline font-bold text-lg text-on-surface">Agenda</h3>
+<button class="flex items-center gap-2 text-xs font-label text-primary uppercase tracking-widest hover:opacity-80 transition-opacity">
+<span class="material-symbols-outlined text-sm">refresh</span>
+                        Refresh
+                    </button>
+</div>
+<!-- High-Contrast Agenda Cards -->
+<div class="space-y-6">
+<div class="bg-surface-container-lowest p-5 rounded-2xl border-l-4 border-primary">
+<div class="text-[10px] font-label text-primary/60 uppercase tracking-tighter mb-1">09:00 - 10:00</div>
+<div class="font-headline font-bold text-on-surface">Architecture Review</div>
+<div class="mt-3 flex items-center gap-2 text-xs text-on-surface/40">
+<span class="material-symbols-outlined text-sm">location_on</span>
+                            Digital Sanctuary
+                        </div>
+</div>
+<div class="bg-surface-container-lowest p-5 rounded-2xl border-l-4 border-primary">
+<div class="text-[10px] font-label text-primary/60 uppercase tracking-tighter mb-1">11:00 - 12:30</div>
+<div class="font-headline font-bold text-on-surface">Lighthaus UI Design Sprint</div>
+<div class="mt-3 flex items-center gap-2 text-xs text-on-surface/40">
+<span class="material-symbols-outlined text-sm">video_call</span>
+                            meet.google.com/xyz-abc
+                        </div>
+</div>
+<div class="bg-surface-container-lowest p-5 rounded-2xl border-l-4 border-tertiary">
+<div class="text-[10px] font-label text-tertiary/60 uppercase tracking-tighter mb-1">13:00 - 13:45</div>
+<div class="font-headline font-bold text-on-surface">Stakeholder Sync</div>
+<div class="mt-3 flex items-center gap-2 text-xs text-on-surface/40">
+<span class="material-symbols-outlined text-sm">group</span>
+                            3 Participants
+                        </div>
+</div>
+</div>
+<!-- Productivity Score Card -->
+<div class="mt-12 bg-primary/5 rounded-3xl p-8 text-center relative overflow-hidden group">
+<div class="absolute inset-0 bg-gradient-to-br from-primary/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
+<div class="relative z-10">
+<span class="material-symbols-outlined text-primary text-4xl mb-4" style="font-variation-settings: 'FILL' 1;">bolt</span>
+<h4 class="font-headline font-bold text-2xl text-on-surface mb-2">Focus Flow</h4>
+<p class="text-sm font-body text-on-surface/60 mb-6">You've reached 92% of your goal today. One more session to peak performance.</p>
+<div class="w-full h-2 bg-surface-container-highest rounded-full overflow-hidden">
+<div class="h-full bg-primary w-[92%] shadow-[0_0_10px_rgba(151,203,255,0.4)]"></div>
+</div>
+</div>
+</div>
+<!-- Footer (Authority: Shared Components JSON) -->
+<footer class="mt-auto pt-10 flex justify-between items-center text-[#ecc328] font-['Atkinson_Hyperlegible'] text-[10px] font-bold tracking-widest uppercase border-t border-[#454652]/15">
+<span class="opacity-40">© 2024 Lighthaus AI.</span>
+<div class="flex gap-4">
+<a class="hover:text-[#97cbff]" href="#">Stats: 4.2h</a>
+<a class="hover:text-[#97cbff]" href="#">Privacy</a>
+</div>
+</footer>
+</section>
+</div>
+<!-- Floating Action Button (FAB) -->
+<button class="fixed bottom-10 right-10 w-16 h-16 rounded-full bg-tertiary text-on-tertiary shadow-2xl flex items-center justify-center hover:scale-110 active:scale-95 transition-transform z-50">
+<span class="material-symbols-outlined text-3xl">add</span>
+</button>
+</main>
+<!-- BottomNavBar (Authority: Shared Components JSON - Mobile Only) -->
+<nav class="md:hidden fixed bottom-0 w-full bg-[#131b2e] flex justify-between items-center px-8 py-3 z-40">
+<button class="flex flex-col items-center gap-1 opacity-60">
+<span class="material-symbols-outlined">dashboard</span>
+</button>
+<button class="flex flex-col items-center gap-1 opacity-60">
+<span class="material-symbols-outlined">psychology</span>
+</button>
+<button class="flex flex-col items-center gap-1 text-[#97cbff]">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">calendar_today</span>
+</button>
+<button class="flex flex-col items-center gap-1 opacity-60">
+<span class="material-symbols-outlined">mail</span>
+</button>
+<button class="flex flex-col items-center gap-1 opacity-60">
+<span class="material-symbols-outlined">settings</span>
+</button>
+</nav>
+</body></html>

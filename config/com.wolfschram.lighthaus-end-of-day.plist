@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.wolfschram.lighthaus-end-of-day</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/opt/homebrew/bin/node</string>
+    <string>--require</string>
+    <string>ts-node/register</string>
+    <string>/Users/wolfgangschram/Documents/ACTIVE/lighthaus/lighthaus-v2/scripts/accountability.ts</string>
+    <string>eod</string>
+  </array>
+  <key>StartCalendarInterval</key>
+  <dict>
+    <key>Hour</key>
+    <integer>18</integer>
+    <key>Minute</key>
+    <integer>0</integer>
+  </dict>
+  <key>StandardOutPath</key>
+  <string>/tmp/lighthaus-eod.log</string>
+  <key>StandardErrorPath</key>
+  <string>/tmp/lighthaus-eod.log</string>
+</dict>
+</plist>

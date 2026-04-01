@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Lighthaus Recording Indicator</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,100..900;1,9..144,100..900&amp;family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400;1,700&amp;family=JetBrains+Mono:ital,wght@0,100..800;1,100..800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#82cfff",
+                        "error": "#ff4d4d",
+                        "background": "#050b1a",
+                        "surface": "#0a162d",
+                        "surface-variant": "#122547",
+                        "on-background": "#e6efff",
+                        "on-surface": "#bfc8d0",
+                        "outline": "#4a5d7e",
+                    },
+                    fontFamily: {
+                        "headline": ["Fraunces", "serif"],
+                        "body": ["Atkinson Hyperlegible", "sans-serif"],
+                        "label": ["Atkinson Hyperlegible", "sans-serif"],
+                        "mono": ["JetBrains Mono", "monospace"]
+                    },
+                    borderRadius: {"DEFAULT": "0.125rem", "lg": "0.25rem", "xl": "0.5rem", "full": "9999px"},
+                },
+            },
+        }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .pulse-primary {
+            box-shadow: 0 0 0 0 rgba(130, 207, 255, 0.7);
+            animation: pulse-p 2s infinite ease-in-out;
+        }
+        @keyframes pulse-p {
+            0% { box-shadow: 0 0 0 0 rgba(130, 207, 255, 0.7); }
+            70% { box-shadow: 0 0 0 8px rgba(130, 207, 255, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(130, 207, 255, 0); }
+        }
+        .pulse-error {
+            box-shadow: 0 0 0 0 rgba(255, 77, 77, 0.7);
+            animation: pulse-e 2s infinite ease-in-out;
+        }
+        @keyframes pulse-e {
+            0% { box-shadow: 0 0 0 0 rgba(255, 77, 77, 0.7); }
+            70% { box-shadow: 0 0 0 8px rgba(255, 77, 77, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(255, 77, 77, 0); }
+        }
+        .pulse-white {
+            box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.3);
+            animation: pulse-w 3s infinite ease-in-out;
+        }
+        @keyframes pulse-w {
+            0% { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.3); }
+            70% { box-shadow: 0 0 0 8px rgba(255, 255, 255, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0); }
+        }
+    </style>
+</head>
+<body class="bg-background text-on-background font-body min-h-screen selection:bg-primary/30">
+<nav class="fixed top-0 left-0 w-full z-50 flex justify-between items-center px-8 py-6 bg-background/80 backdrop-blur-md border-b border-white/5">
+<div class="flex items-center gap-4">
+<span class="text-xl font-headline font-bold text-primary italic tracking-tight">Lighthaus</span>
+</div>
+<div class="hidden md:flex items-center gap-10">
+<a class="text-outline hover:text-on-background transition-colors text-sm font-label font-bold uppercase tracking-widest" href="#">Dashboard</a>
+<a class="text-outline hover:text-on-background transition-colors text-sm font-label font-bold uppercase tracking-widest" href="#">Brain</a>
+<a class="text-primary text-sm font-label font-bold uppercase tracking-widest border-b border-primary" href="#">Indicators</a>
+<a class="text-outline hover:text-on-background transition-colors text-sm font-label font-bold uppercase tracking-widest" href="#">Projects</a>
+</div>
+<div class="flex items-center gap-4">
+<span class="material-symbols-outlined text-primary">radio_button_checked</span>
+<span class="material-symbols-outlined text-primary">mic</span>
+</div>
+</nav>
+<main class="pt-32 pb-32 px-6 max-w-5xl mx-auto">
+<header class="mb-20 text-center md:text-left">
+<h1 class="font-headline text-5xl md:text-7xl text-on-background tracking-tighter leading-none mb-6">
+                System <span class="italic text-primary">Indicators</span>
+</h1>
+<p class="font-body text-outline max-w-xl text-xl leading-relaxed">
+                High-fidelity sensory feedback for active cognition cycles within the Nocturne Blue environment.
+            </p>
+</header>
+<div class="grid grid-cols-1 md:grid-cols-12 gap-8 items-start">
+<div class="md:col-span-8 space-y-4">
+<!-- State: Recording Active -->
+<div class="bg-surface rounded-lg p-8 border border-white/5 flex flex-col gap-6">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-4">
+<div class="w-4 h-4 rounded-full bg-primary pulse-primary"></div>
+<span class="font-label font-bold text-sm tracking-widest text-primary uppercase">Recording Active</span>
+</div>
+<span class="font-mono text-[10px] text-outline">TX_STREAM_01</span>
+</div>
+<p class="text-on-surface/80 text-lg">
+                        Environmental sampling in progress. Audio data is streaming to the buffer.
+                    </p>
+</div>
+<!-- State: Promise Detected -->
+<div class="bg-surface rounded-lg p-8 border border-white/5 flex flex-col gap-6">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-4">
+<div class="w-4 h-4 rounded-full bg-error pulse-error"></div>
+<span class="font-label font-bold text-sm tracking-widest text-error uppercase">Promise Detected</span>
+</div>
+<span class="font-mono text-[10px] text-outline">ACTION_ID_88</span>
+</div>
+<p class="text-on-surface/80 text-lg">
+                        A commitment or actionable intent has been identified and archived.
+                    </p>
+</div>
+<!-- State: Idle -->
+<div class="bg-surface rounded-lg p-8 border border-white/5 flex flex-col gap-6">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-4">
+<div class="w-4 h-4 rounded-full bg-white pulse-white"></div>
+<span class="font-label font-bold text-sm tracking-widest text-white uppercase">System Idle</span>
+</div>
+<span class="font-mono text-[10px] text-outline">STANDBY_MODE</span>
+</div>
+<p class="text-on-surface/80 text-lg">
+                        Lighthaus is in surveillance mode. No active processing occurring.
+                    </p>
+</div>
+</div>
+<div class="md:col-span-4 sticky top-32">
+<div class="bg-surface-variant rounded-lg p-8 border border-white/10">
+<h3 class="font-label font-bold text-xs tracking-widest uppercase text-primary mb-8">Protocol Configuration</h3>
+<div class="space-y-10">
+<div>
+<span class="block font-label font-bold text-[11px] text-outline uppercase mb-3">Active Theme</span>
+<div class="flex items-center gap-3 bg-background p-4 rounded border border-white/5">
+<span class="material-symbols-outlined text-primary text-lg">nights_stay</span>
+<span class="text-sm font-label font-bold text-on-background">Nocturne Blue</span>
+</div>
+</div>
+<div>
+<span class="block font-label font-bold text-[11px] text-outline uppercase mb-3">Logic Behavior</span>
+<p class="text-sm text-on-surface leading-relaxed font-label">
+                                Indicators prioritize high-contrast visibility against the deep blue canvas for immediate status recognition.
+                            </p>
+</div>
+<button class="w-full bg-primary text-background font-label font-bold text-sm tracking-widest py-4 rounded hover:bg-white transition-colors uppercase">
+                            Initialize Sequence
+                        </button>
+</div>
+</div>
+</div>
+</div>
+</main>
+<footer class="fixed bottom-0 w-full h-12 flex justify-between items-center px-8 bg-background border-t border-white/5 z-50">
+<div class="font-label font-bold text-[11px] tracking-widest uppercase text-primary/60">
+            Lighthaus AI • Nocturne Blue v2.0
+        </div>
+<div class="flex items-center gap-8">
+<span class="font-label font-bold text-[11px] tracking-widest uppercase text-outline">Session: 00:12:45</span>
+<span class="font-label font-bold text-[11px] tracking-widest uppercase text-error">Alerts: 0</span>
+</div>
+</footer>
+</body></html>

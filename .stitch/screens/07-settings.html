@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Lighthaus - Settings</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400;1,700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#82cfff",
+                        "on-primary": "#00344b",
+                        "secondary": "#a0d57d",
+                        "tertiary": "#dab9ff",
+                        "background": "#020817", // Nocturne Blue Deep
+                        "surface": "#0a1229",    // Nocturne Blue Surface
+                        "outline": "rgba(255, 255, 255, 0.1)",
+                        "surface-container": "rgba(15, 23, 42, 0.6)",
+                    },
+                    fontFamily: {
+                        "sans": ["Atkinson Hyperlegible", "sans-serif"],
+                        "body": ["Atkinson Hyperlegible", "sans-serif"],
+                        "label": ["Atkinson Hyperlegible", "sans-serif"],
+                    },
+                    borderRadius: {"DEFAULT": "0.5rem", "lg": "0.75rem", "xl": "1rem", "full": "9999px"},
+                },
+            },
+        }
+    </script>
+<style>
+        body { 
+            background-color: #020817; 
+            color: #f8fafc; 
+            font-family: 'Atkinson Hyperlegible', sans-serif;
+            background-image: radial-gradient(circle at 50% -20%, #1e293b 0%, #020817 100%);
+        }
+        .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 24; }
+        .glass-card { 
+            background: rgba(15, 23, 42, 0.4); 
+            backdrop-filter: blur(12px); 
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            transition: border-color 0.3s ease;
+        }
+        .glass-card:hover {
+            border-color: rgba(130, 207, 255, 0.3);
+        }
+        .settings-grid { 
+            display: grid; 
+            grid-template-columns: repeat(auto-fill, minmax(440px, 1fr)); 
+            gap: 1.5rem; 
+        }
+        @media (max-width: 768px) { .settings-grid { grid-template-columns: 1fr; } }
+        
+        /* Custom UI high contrast elements */
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 18px;
+            width: 18px;
+            border-radius: 50%;
+            background: #82cfff;
+            cursor: pointer;
+            border: 3px solid #020817;
+            box-shadow: 0 0 10px rgba(130, 207, 255, 0.4);
+        }
+    </style>
+</head>
+<body class="selection:bg-primary/30 selection:text-white">
+<!-- Sidebar Navigation -->
+<nav class="fixed left-0 top-0 h-full flex flex-col py-8 bg-[#020617]/80 backdrop-blur-md w-64 z-50 hidden md:flex border-r border-white/5">
+<div class="px-8 mb-12">
+<h1 class="text-2xl font-bold text-primary tracking-tight">Lighthaus</h1>
+<p class="text-[11px] font-bold text-slate-500 uppercase tracking-widest mt-1">Settings Module</p>
+</div>
+<div class="flex flex-col space-y-1">
+<a class="flex items-center space-x-4 text-slate-400 pl-6 hover:text-white hover:bg-white/5 py-3 transition-all" href="#">
+<span class="material-symbols-outlined">grid_view</span>
+<span class="text-sm font-bold">Dashboard</span>
+</a>
+<a class="flex items-center space-x-4 text-slate-400 pl-6 hover:text-white hover:bg-white/5 py-3 transition-all" href="#">
+<span class="material-symbols-outlined">psychology</span>
+<span class="text-sm font-bold">Memory</span>
+</a>
+<a class="flex items-center space-x-4 text-slate-400 pl-6 hover:text-white hover:bg-white/5 py-3 transition-all" href="#">
+<span class="material-symbols-outlined">task_alt</span>
+<span class="text-sm font-bold">Goals</span>
+</a>
+<a class="flex items-center space-x-4 text-primary bg-primary/10 border-r-4 border-primary pl-6 py-3 transition-all" href="#">
+<span class="material-symbols-outlined">settings</span>
+<span class="text-sm font-bold">Settings</span>
+</a>
+</div>
+<div class="mt-auto px-8 flex items-center space-x-3">
+<div class="w-10 h-10 rounded-full bg-slate-800 overflow-hidden border-2 border-primary/20">
+<img class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAKsrlEn-RJqQv7DGrSlWbhk3ps9BpTzu9wQxZKPdNXEMKQPXo_XysX_-7y3Vg0IGsBPmTKOjBJm03Z0z7VYxt2LCvrcTiiM02Qe44R3sNj_1x2P_2BIY1hgtjI-TXdVqQpvCDASxQ4zLnP8Ytko-GO8VDgwsdsvoMLTTahuu1FmykI1BmDoR_E8ZZIV-rv3HHhosPvcpb4iAkPYlE8p3TLKUbttZuL8uWEYNdvOLVbAmaoMNa2v8kRO86XT4IWFBGUUtUBKq8IfkdM"/>
+</div>
+<div class="flex flex-col">
+<span class="text-xs font-bold text-slate-200">Admin User</span>
+<span class="text-[10px] text-primary/70 font-bold uppercase tracking-tighter">Premium Tier</span>
+</div>
+</div>
+</nav>
+<!-- Mobile Header -->
+<header class="md:hidden flex justify-between items-center w-full px-6 py-5 fixed top-0 bg-[#020817] border-b border-white/5 z-50">
+<h1 class="text-xl font-bold text-primary">Lighthaus</h1>
+<span class="material-symbols-outlined text-slate-400">menu</span>
+</header>
+<!-- Main Content -->
+<main class="md:ml-64 min-h-screen p-6 md:p-12 pb-24 pt-24 md:pt-12">
+<!-- Header -->
+<header class="mb-10 max-w-3xl">
+<h2 class="text-4xl md:text-5xl font-bold text-white mb-4 tracking-tight">Control Center</h2>
+<p class="text-slate-400 text-lg leading-relaxed">Customize your Lighthaus experience. Adjust how the system listens, remembers, and assists you.</p>
+</header>
+<!-- Settings Grid -->
+<div class="settings-grid">
+<!-- RECORDING -->
+<section class="glass-card p-6 rounded-xl flex flex-col justify-between">
+<div>
+<div class="flex items-center gap-3 mb-6">
+<span class="material-symbols-outlined text-primary">mic</span>
+<h3 class="text-sm font-bold uppercase tracking-widest text-slate-200">Audio Input</h3>
+</div>
+<div class="space-y-6">
+<div>
+<p class="text-xs font-bold text-slate-500 uppercase mb-3">Recording Mode</p>
+<div class="grid grid-cols-3 gap-2">
+<button class="py-2 px-3 rounded-lg bg-white/5 border border-white/10 text-xs font-bold hover:bg-white/10 transition-colors">Ambient</button>
+<button class="py-2 px-3 rounded-lg bg-primary text-on-primary text-xs font-bold shadow-lg shadow-primary/20">Focus</button>
+<button class="py-2 px-3 rounded-lg bg-white/5 border border-white/10 text-xs font-bold hover:bg-white/10 transition-colors">Off</button>
+</div>
+</div>
+<div class="grid grid-cols-2 gap-4">
+<div>
+<p class="text-xs font-bold text-slate-500 uppercase mb-2">Quality</p>
+<select class="w-full bg-slate-900 border border-white/10 rounded-lg text-sm p-2.5 focus:border-primary focus:ring-0">
+<option>High (128kbps)</option>
+<option>Lossless (WAV)</option>
+<option>Standard (64kbps)</option>
+</select>
+</div>
+<div>
+<p class="text-xs font-bold text-slate-500 uppercase mb-2">Retention</p>
+<select class="w-full bg-slate-900 border border-white/10 rounded-lg text-sm p-2.5 focus:border-primary focus:ring-0">
+<option>24 Hours</option>
+<option>7 Days</option>
+<option>Indefinite</option>
+</select>
+</div>
+</div>
+</div>
+</div>
+<div class="mt-8 pt-6 border-t border-white/5">
+<p class="text-xs font-bold text-slate-500 uppercase mb-3">Active Device</p>
+<div class="flex items-center justify-between p-3 bg-primary/5 border border-primary/20 rounded-lg">
+<span class="text-sm font-bold text-slate-200">Studio Display Mic</span>
+<span class="text-[10px] bg-primary text-on-primary px-2 py-0.5 rounded-full font-bold uppercase">Active</span>
+</div>
+</div>
+</section>
+<!-- PUSH-TO-TALK -->
+<section class="glass-card p-6 rounded-xl">
+<div class="flex items-center gap-3 mb-8">
+<span class="material-symbols-outlined text-secondary">shortcut</span>
+<h3 class="text-sm font-bold uppercase tracking-widest text-slate-200">Shortcuts</h3>
+</div>
+<div class="space-y-8">
+<div class="flex justify-between items-center">
+<div>
+<p class="text-sm font-bold text-slate-200">Push-To-Talk</p>
+<p class="text-xs text-slate-500">Hold to activate mic</p>
+</div>
+<kbd class="px-4 py-2 bg-slate-900 rounded-lg border border-white/20 text-sm font-bold text-primary shadow-inner">⌘ ⇧ Space</kbd>
+</div>
+<div>
+<div class="flex justify-between items-center mb-4">
+<p class="text-xs font-bold text-slate-500 uppercase">Input Sensitivity</p>
+<span class="text-sm font-bold text-secondary">Medium</span>
+</div>
+<input class="w-full accent-secondary h-2 bg-slate-800 rounded-full appearance-none cursor-pointer" max="100" min="0" type="range" value="50"/>
+</div>
+<div>
+<p class="text-xs font-bold text-slate-500 uppercase mb-4">UI Position</p>
+<div class="flex gap-3">
+<div class="w-12 h-8 border-2 border-primary bg-primary/10 rounded-md"></div>
+<div class="w-12 h-8 border border-white/10 bg-white/5 rounded-md hover:border-white/30 cursor-pointer"></div>
+<div class="w-12 h-8 border border-white/10 bg-white/5 rounded-md hover:border-white/30 cursor-pointer"></div>
+</div>
+</div>
+</div>
+</section>
+<!-- BRAIN / NEURAL ENGINE -->
+<section class="glass-card p-6 rounded-xl border-l-4 border-primary">
+<div class="flex items-center justify-between mb-8">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-primary">psychology</span>
+<h3 class="text-sm font-bold uppercase tracking-widest text-slate-200">Memory Engine</h3>
+</div>
+<div class="text-right">
+<p class="text-2xl font-bold text-primary">12.5k</p>
+<p class="text-[10px] font-bold text-slate-500 uppercase tracking-tighter">Items Cached</p>
+</div>
+</div>
+<div class="space-y-4">
+<p class="text-xs font-bold text-slate-500 uppercase">Retrieval Logic</p>
+<div class="space-y-2">
+<button class="w-full text-left p-3 rounded-lg border border-white/10 bg-white/5 flex justify-between items-center hover:border-primary/50 transition-all">
+<span class="text-sm font-bold">Smart Semantic</span>
+<span class="material-symbols-outlined text-primary text-xl">check_circle</span>
+</button>
+<button class="w-full text-left p-3 rounded-lg border border-white/5 bg-transparent flex justify-between items-center hover:bg-white/5">
+<span class="text-sm font-bold text-slate-400">Keyword Only</span>
+<span class="material-symbols-outlined text-slate-700 text-xl">radio_button_unchecked</span>
+</button>
+</div>
+<div class="grid grid-cols-2 gap-3 mt-6">
+<button class="bg-slate-800 py-3 rounded-lg text-[10px] font-bold uppercase hover:bg-slate-700 text-slate-200">Import Data</button>
+<button class="bg-slate-800 py-3 rounded-lg text-[10px] font-bold uppercase hover:bg-slate-700 text-slate-200">Export All</button>
+</div>
+<button class="w-full mt-2 py-3 rounded-lg text-[10px] font-bold uppercase border border-red-500/30 text-red-400 hover:bg-red-500/10 transition-all">
+                    Reset Database
+                </button>
+</div>
+</section>
+<!-- INTEGRATIONS -->
+<section class="glass-card p-6 rounded-xl">
+<div class="flex items-center gap-3 mb-6">
+<span class="material-symbols-outlined text-tertiary">hub</span>
+<h3 class="text-sm font-bold uppercase tracking-widest text-slate-200">Connected Apps</h3>
+</div>
+<div class="space-y-3">
+<div class="flex items-center justify-between p-4 bg-white/5 rounded-xl border border-white/10">
+<div class="flex items-center gap-4">
+<div class="w-10 h-10 bg-red-500/10 text-red-400 rounded-lg flex items-center justify-center">
+<span class="material-symbols-outlined">mail</span>
+</div>
+<div>
+<p class="text-sm font-bold text-slate-200">Google Mail</p>
+<p class="text-[10px] text-slate-500">Last sync: 2m ago</p>
+</div>
+</div>
+<span class="text-[10px] font-bold text-secondary uppercase bg-secondary/10 px-2 py-1 rounded">Active</span>
+</div>
+<div class="flex items-center justify-between p-4 bg-white/5 rounded-xl border border-white/10">
+<div class="flex items-center gap-4">
+<div class="w-10 h-10 bg-primary/10 text-primary rounded-lg flex items-center justify-center">
+<span class="material-symbols-outlined">calendar_today</span>
+</div>
+<div>
+<p class="text-sm font-bold text-slate-200">Calendar</p>
+<p class="text-[10px] text-slate-500">Live access</p>
+</div>
+</div>
+<span class="text-[10px] font-bold text-secondary uppercase bg-secondary/10 px-2 py-1 rounded">Active</span>
+</div>
+<div class="flex items-center justify-between p-4 bg-white/5 rounded-xl border border-white/10 opacity-50">
+<div class="flex items-center gap-4">
+<div class="w-10 h-10 bg-slate-700 text-slate-400 rounded-lg flex items-center justify-center">
+<span class="material-symbols-outlined">dataset</span>
+</div>
+<p class="text-sm font-bold text-slate-400">Notion Hub</p>
+</div>
+<button class="text-[10px] font-bold text-primary uppercase">Connect</button>
+</div>
+</div>
+</section>
+<!-- ACCOUNTABILITY -->
+<section class="glass-card p-6 rounded-xl md:col-span-2">
+<div class="flex items-center gap-3 mb-8">
+<span class="material-symbols-outlined text-secondary">verified_user</span>
+<h3 class="text-sm font-bold uppercase tracking-widest text-slate-200">Reminders &amp; Nudges</h3>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+<div>
+<p class="text-xs font-bold text-slate-500 uppercase mb-4">Daily Briefings</p>
+<div class="space-y-4">
+<div class="p-3 bg-slate-900/50 border border-white/10 rounded-lg">
+<p class="text-[10px] text-slate-500 font-bold uppercase mb-1">Morning Start</p>
+<input class="bg-transparent w-full text-xl font-bold text-primary focus:ring-0 border-none p-0" type="time" value="08:30"/>
+</div>
+<div class="p-3 bg-slate-900/50 border border-white/10 rounded-lg">
+<p class="text-[10px] text-slate-500 font-bold uppercase mb-1">Evening Wrap</p>
+<input class="bg-transparent w-full text-xl font-bold text-primary focus:ring-0 border-none p-0" type="time" value="18:00"/>
+</div>
+</div>
+</div>
+<div>
+<p class="text-xs font-bold text-slate-500 uppercase mb-4">Drift Thresholds</p>
+<div class="space-y-3">
+<div class="flex justify-between p-3 bg-white/5 rounded-lg">
+<span class="text-sm text-slate-300">Goal Delay</span>
+<span class="text-sm font-bold text-primary">2 Days</span>
+</div>
+<div class="flex justify-between p-3 bg-white/5 rounded-lg">
+<span class="text-sm text-slate-300">Project Stale</span>
+<span class="text-sm font-bold text-primary">7 Days</span>
+</div>
+</div>
+</div>
+<div>
+<p class="text-xs font-bold text-slate-500 uppercase mb-4">System Personality</p>
+<div class="space-y-2">
+<label class="flex items-center p-3 bg-primary/10 border border-primary/30 rounded-lg cursor-pointer">
+<input checked="" class="text-primary focus:ring-0 bg-transparent" name="tone" type="radio"/>
+<div class="ml-3">
+<p class="text-sm font-bold text-white">Direct &amp; Fast</p>
+<p class="text-[10px] text-primary/60 font-bold uppercase">High efficiency</p>
+</div>
+</label>
+<label class="flex items-center p-3 border border-white/10 rounded-lg cursor-pointer hover:bg-white/5">
+<input class="text-primary focus:ring-0 bg-transparent" name="tone" type="radio"/>
+<div class="ml-3">
+<p class="text-sm font-bold text-slate-400">Gentle Advice</p>
+<p class="text-[10px] text-slate-500 font-bold uppercase">Low pressure</p>
+</div>
+</label>
+</div>
+</div>
+</div>
+</section>
+<!-- APPEARANCE -->
+<section class="glass-card p-6 rounded-xl">
+<div class="flex items-center gap-3 mb-6">
+<span class="material-symbols-outlined text-slate-400">palette</span>
+<h3 class="text-sm font-bold uppercase tracking-widest text-slate-200">Interface</h3>
+</div>
+<div class="space-y-6">
+<div class="flex justify-between items-center p-4 bg-white/5 rounded-xl border border-white/10">
+<div>
+<p class="text-sm font-bold text-slate-200">Theme</p>
+<p class="text-[10px] text-primary font-bold uppercase">Nocturne Blue</p>
+</div>
+<span class="material-symbols-outlined text-slate-500">lock</span>
+</div>
+<div>
+<p class="text-xs font-bold text-slate-500 uppercase mb-4">Content Density</p>
+<div class="flex bg-slate-900 p-1 rounded-lg border border-white/10">
+<button class="flex-1 py-2 text-xs font-bold bg-primary text-on-primary rounded-md shadow-sm">Compact</button>
+<button class="flex-1 py-2 text-xs font-bold text-slate-500 hover:text-slate-300">Comfortable</button>
+</div>
+</div>
+</div>
+</section>
+<!-- ABOUT -->
+<section class="glass-card p-6 rounded-xl bg-slate-900/50">
+<div class="flex items-center gap-4 mb-6">
+<div class="p-3 bg-primary/10 text-primary rounded-full">
+<span class="material-symbols-outlined">info</span>
+</div>
+<div>
+<h4 class="text-lg font-bold text-white leading-none">Lighthaus OS</h4>
+<p class="text-[11px] font-bold text-slate-500 uppercase tracking-widest mt-1">v1.4.2 Production</p>
+</div>
+</div>
+<div class="grid grid-cols-2 gap-2">
+<button class="py-2 text-[10px] font-bold uppercase bg-white/5 border border-white/10 rounded hover:bg-white/10 text-slate-300 transition-all">System Logs</button>
+<button class="py-2 text-[10px] font-bold uppercase bg-white/5 border border-white/10 rounded hover:bg-white/10 text-slate-300 transition-all">Support</button>
+</div>
+<div class="mt-4 pt-4 border-t border-white/5 text-center">
+<p class="text-[10px] text-slate-600 font-bold uppercase tracking-widest">© 2024 Lighthaus AI</p>
+</div>
+</section>
+</div>
+</main>
+<!-- Sticky Status Footer -->
+<footer class="fixed bottom-0 w-full flex justify-between items-center px-8 bg-[#020817]/90 backdrop-blur-xl h-10 z-50 border-t border-white/5">
+<div class="flex items-center gap-4">
+<span class="text-[11px] font-bold text-primary uppercase tracking-wider">System Nominal</span>
+<div class="h-3 w-px bg-white/10"></div>
+<span class="text-[10px] font-bold text-slate-500 uppercase">Uptime: 4d 12h</span>
+</div>
+<div class="flex items-center gap-2">
+<div class="w-2 h-2 rounded-full bg-secondary shadow-[0_0_8px_rgba(160,213,125,0.6)]"></div>
+<span class="text-[10px] font-bold text-slate-300 uppercase tracking-tight">Listening Active</span>
+</div>
+</footer>
+</body></html>

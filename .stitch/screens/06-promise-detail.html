@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Lighthaus - Promise Detail</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400;1,700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#38bdf8",
+                        "background": "#020617", // Deep Nocturne Blue
+                        "surface": "#0f172a",
+                        "surface-container": "#1e293b",
+                        "on-background": "#f8fafc",
+                        "on-surface": "#e2e8f0",
+                        "urgent-red": "#ef4444",
+                        "urgent-amber": "#f59e0b",
+                        "outline-variant": "rgba(255, 255, 255, 0.1)",
+                    },
+                    fontFamily: {
+                        "headline": ["Atkinson Hyperlegible", "sans-serif"],
+                        "body": ["Atkinson Hyperlegible", "sans-serif"],
+                        "mono": ["Atkinson Hyperlegible", "sans-serif"],
+                        "label": ["Atkinson Hyperlegible", "sans-serif"]
+                    },
+                    borderRadius: { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "1rem", "full": "9999px" },
+                },
+            },
+        }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+            vertical-align: middle;
+        }
+        body {
+            background-color: #020617;
+            color: #f8fafc;
+            font-family: 'Atkinson Hyperlegible', sans-serif;
+        }
+        .glass-panel {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .focus-beam {
+            width: 3px;
+            background-color: #38bdf8;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-6 lg:p-12 overflow-hidden">
+<!-- Background Decoration -->
+<div class="fixed inset-0 z-[-1]">
+<div class="absolute top-0 left-0 w-full h-full bg-[radial-gradient(circle_at_20%_20%,_rgba(56,189,248,0.05)_0%,_transparent_50%)]"></div>
+</div>
+<!-- Top Navigation -->
+<header class="fixed top-0 left-0 w-full px-8 py-6 flex justify-between items-center z-50">
+<div class="flex items-center gap-2">
+<span class="text-xl font-bold tracking-tight text-primary">LIGHTHAUS</span>
+</div>
+<div class="flex items-center gap-6">
+<button class="material-symbols-outlined text-slate-400 hover:text-white transition-colors">radio_button_checked</button>
+<button class="material-symbols-outlined text-slate-400 hover:text-white transition-colors">mic</button>
+<div class="w-8 h-8 rounded-full border border-outline-variant flex items-center justify-center overflow-hidden">
+<img alt="User avatar" class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBjm7ZHswcgqCXnpXbkAzSiJRIuZKLMObFkbnI2mfAgWvBWKZKXubOQHbu5VTxG9H33rSh_3LGEYngnJU5g_ZJL3GyIxzmlkAjZrbA5-dYiWUkY1ckeW6-QEVJixExGjgeh655VLzGsO4qwZWnJc6JZiTMxSkvKdv7eLzCzFp89o8EBipqnpKhwGOYkpBn6vam09qfSwkd9svzKIBpCOA1LWyvygp-pb6R9jkQAzjy3gplKvJ7R4ACAXSRPeBx-R9ZMclf4c92vylnF"/>
+</div>
+</div>
+</header>
+<!-- Main Content -->
+<main class="w-full max-w-4xl grid grid-cols-1 lg:grid-cols-12 gap-10 relative">
+<!-- Left Column: Navigation -->
+<nav class="hidden lg:flex lg:col-span-1 flex-col items-center gap-8 py-4">
+<div class="flex flex-col gap-8">
+<span class="material-symbols-outlined text-slate-500 hover:text-white cursor-pointer" title="Dashboard">dashboard</span>
+<span class="material-symbols-outlined text-slate-500 hover:text-white cursor-pointer" title="Brain">psychology</span>
+<span class="material-symbols-outlined text-primary" title="Promises">verified</span>
+<span class="material-symbols-outlined text-slate-500 hover:text-white cursor-pointer" title="Projects">account_tree</span>
+<span class="material-symbols-outlined text-slate-500 hover:text-white cursor-pointer" title="Settings">settings</span>
+</div>
+</nav>
+<!-- Center Column -->
+<section class="lg:col-span-11 flex flex-col gap-6">
+<!-- Breadcrumb -->
+<div class="flex items-center gap-2 text-slate-500 text-xs font-bold tracking-widest uppercase">
+<span>PROMISES</span>
+<span class="material-symbols-outlined text-[14px]">chevron_right</span>
+<span class="text-white">P-7721</span>
+</div>
+<!-- Promise Detail Card -->
+<div class="glass-panel rounded-xl overflow-hidden relative shadow-2xl">
+<div class="focus-beam absolute left-0 top-0 bottom-0"></div>
+<div class="p-10 lg:p-14 flex flex-col gap-12">
+<!-- Header -->
+<div class="flex justify-between items-start">
+<div class="flex flex-col gap-1">
+<h2 class="text-4xl font-bold text-white tracking-tight">Sarah Jenkins</h2>
+<div class="flex items-center gap-2 text-slate-400 text-sm">
+<span class="material-symbols-outlined text-base">schedule</span>
+<span>Yesterday, 3:15 PM</span>
+</div>
+</div>
+<div class="bg-white/5 border border-white/10 px-4 py-1.5 rounded-full">
+<span class="text-[10px] font-bold tracking-widest uppercase text-white">ACTIVE</span>
+</div>
+</div>
+<!-- Promise Text -->
+<div class="flex flex-col gap-4">
+<span class="text-[10px] font-bold tracking-[0.2em] text-primary uppercase">THE PROMISE</span>
+<p class="text-2xl lg:text-3xl text-slate-200 leading-snug font-medium italic">
+                        "I will send over the revised design specifications and the updated wireframe prototype by Tuesday evening."
+                    </p>
+</div>
+<!-- Meta Data -->
+<div class="grid grid-cols-2 md:grid-cols-4 gap-12 pt-10 border-t border-white/5">
+<div class="flex flex-col gap-1">
+<span class="text-[10px] font-bold uppercase tracking-widest text-slate-500">ELAPSED</span>
+<span class="text-xl text-white">1 Day</span>
+</div>
+<div class="flex flex-col gap-1">
+<span class="text-[10px] font-bold uppercase tracking-widest text-slate-500">CATEGORY</span>
+<span class="text-xl text-white">Product</span>
+</div>
+<div class="flex flex-col gap-1">
+<span class="text-[10px] font-bold uppercase tracking-widest text-slate-500">URGENCY</span>
+<span class="text-xl text-urgent-amber">High</span>
+</div>
+<div class="flex flex-col gap-1">
+<span class="text-[10px] font-bold uppercase tracking-widest text-slate-500">REFERENCE</span>
+<span class="text-xl text-slate-400">#LH-092</span>
+</div>
+</div>
+</div>
+<!-- Action Bar -->
+<div class="bg-black/20 border-t border-white/5 px-10 py-8 flex flex-wrap gap-6 items-center justify-between">
+<div class="flex gap-4">
+<button class="flex items-center gap-2 bg-primary text-slate-950 px-8 py-3 rounded font-bold text-xs uppercase tracking-widest hover:brightness-110 transition-all">
+                        DONE
+                    </button>
+<button class="flex items-center gap-2 bg-white/5 border border-white/10 text-white px-8 py-3 rounded font-bold text-xs uppercase tracking-widest hover:bg-white/10 transition-all">
+                        SNOOZE
+                    </button>
+</div>
+<button class="text-slate-500 hover:text-urgent-red transition-colors text-[10px] font-bold uppercase tracking-widest">
+                    NEVER REMIND ME
+                </button>
+</div>
+</div>
+<!-- Secondary Panels -->
+<div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+<div class="glass-panel p-8 rounded-xl flex flex-col gap-4">
+<div class="flex items-center gap-3 text-white">
+<span class="material-symbols-outlined text-primary">history</span>
+<h3 class="text-base font-bold uppercase tracking-wider">History</h3>
+</div>
+<p class="text-sm text-slate-400 leading-relaxed">
+                    Sarah Jenkins is a primary stakeholder. You have kept 92% of promises made to her this quarter.
+                </p>
+<div class="w-full h-1 bg-white/5 rounded-full overflow-hidden mt-2">
+<div class="h-full bg-primary w-[92%]"></div>
+</div>
+</div>
+<div class="glass-panel p-8 rounded-xl flex flex-col gap-4">
+<div class="flex items-center gap-3 text-white">
+<span class="material-symbols-outlined text-primary">lightbulb</span>
+<h3 class="text-base font-bold uppercase tracking-wider">Recommendation</h3>
+</div>
+<p class="text-sm text-slate-400 leading-relaxed">
+                    Consider linking the current Figma draft to this promise for faster resolution.
+                </p>
+<button class="text-primary text-[10px] font-bold uppercase tracking-[0.2em] flex items-center gap-2 hover:underline mt-2">
+                    ATTACH FILE <span class="material-symbols-outlined text-sm">link</span>
+</button>
+</div>
+</div>
+</section>
+</main>
+<!-- Footer -->
+<footer class="fixed bottom-0 left-0 w-full px-8 py-3 flex justify-between items-center bg-surface border-t border-white/5 z-50">
+<div class="text-[10px] font-bold text-slate-500 tracking-widest uppercase">
+        LIGHTHAUS AI <span class="mx-2 text-white/20">|</span> NOCTURNE V1.0
+    </div>
+<div class="flex gap-8 text-[10px] font-bold text-slate-500 tracking-widest uppercase">
+<span class="text-primary">PROMISES: 3</span>
+<span>SESSION: 12M</span>
+</div>
+</footer>
+</body></html>

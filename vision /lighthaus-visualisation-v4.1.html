@@ -1,0 +1,1213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LIGHTHAUS V4.1 — Interactive Neural Architecture</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
+  <style>
+    :root {
+      --bg-primary: #0a0e14;
+      --bg-secondary: rgba(255, 255, 255, 0.03);
+      --bg-tertiary: rgba(255, 255, 255, 0.06);
+      --bg-card: rgba(20, 27, 35, 0.95);
+      --text-primary: #ffffff;
+      --text-secondary: rgba(255, 255, 255, 0.7);
+      --text-tertiary: rgba(255, 255, 255, 0.4);
+      --accent-purple: #8b5cf6;
+      --accent-blue: #3b82f6;
+      --accent-green: #22c55e;
+      --accent-amber: #f59e0b;
+      --accent-red: #ef4444;
+      --accent-cyan: #06b6d4;
+      --glass-border: rgba(255, 255, 255, 0.1);
+      --device-color: #3b82f6;
+      --cloud-color: #8b5cf6;
+      --hybrid-color: #06b6d4;
+      --orchestrator-color: #f59e0b;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', sans-serif;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      min-height: 100vh;
+      overflow-x: hidden;
+      line-height: 1.6;
+    }
+
+    /* Navigation */
+    .nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 1000;
+      background: rgba(10, 14, 20, 0.95);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--glass-border);
+      padding: 0 24px;
+    }
+    .nav-inner {
+      max-width: 1800px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 56px;
+    }
+    .nav-brand { display: flex; align-items: center; gap: 12px; }
+    .nav-logo { font-size: 20px; font-weight: 800; letter-spacing: 2px; color: var(--accent-amber); }
+    .nav-version { font-size: 10px; padding: 3px 10px; background: linear-gradient(135deg, var(--accent-purple), var(--accent-blue)); border-radius: 12px; color: white; font-weight: 700; }
+    .nav-links { display: flex; gap: 4px; flex-wrap: wrap; }
+    .nav-link {
+      padding: 8px 14px;
+      background: transparent;
+      border: none;
+      border-radius: 8px;
+      color: var(--text-secondary);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+      position: relative;
+    }
+    .nav-link:hover { color: var(--text-primary); background: var(--bg-tertiary); }
+    .nav-link.active { color: var(--text-primary); }
+    .nav-link.active::after {
+      content: '';
+      position: absolute;
+      bottom: -1px;
+      left: 14px;
+      right: 14px;
+      height: 2px;
+      background: linear-gradient(90deg, var(--accent-amber), var(--accent-green));
+    }
+
+    /* Container */
+    .container { max-width: 1600px; margin: 0 auto; padding: 70px 24px 40px; }
+    .section { display: none; animation: fadeIn 0.3s ease; }
+    .section.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Section Headers */
+    .section-header { margin-bottom: 24px; }
+    .section-title { font-size: 28px; font-weight: 700; color: var(--text-primary); margin-bottom: 6px; }
+    .section-subtitle { font-size: 14px; color: var(--text-secondary); }
+
+    /* Glass Card */
+    .glass { background: var(--bg-card); border: 1px solid var(--glass-border); border-radius: 12px; }
+
+    /* ============ HERO SECTION WITH LIGHTHOUSE ============ */
+    .hero {
+      position: relative;
+      height: 480px;
+      margin: -70px -24px 32px -24px;
+      padding-top: 56px;
+      overflow: hidden;
+      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+    }
+    .hero-image {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: 80% 25%; /* Lighthouse is in upper-right of image */
+      opacity: 0.75;
+    }
+    .hero-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(180deg, rgba(10, 14, 20, 0.3) 0%, rgba(10, 14, 20, 0.6) 60%, rgba(10, 14, 20, 1) 100%);
+    }
+    .hero-content {
+      position: relative;
+      z-index: 10;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 0 24px;
+    }
+    .hero-icon {
+      font-size: 64px;
+      margin-bottom: 16px;
+      filter: drop-shadow(0 0 30px rgba(245, 158, 11, 0.5));
+    }
+    .hero-title {
+      font-size: 48px;
+      font-weight: 800;
+      letter-spacing: 4px;
+      margin-bottom: 12px;
+      background: linear-gradient(135deg, var(--accent-amber), var(--accent-green));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      text-shadow: none;
+    }
+    .hero-tagline {
+      font-size: 20px;
+      color: var(--text-secondary);
+      max-width: 600px;
+      margin-bottom: 24px;
+    }
+    .hero-badges {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .hero-badge {
+      padding: 8px 16px;
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-primary);
+    }
+    .hero-badge.validated {
+      background: rgba(34, 197, 94, 0.2);
+      border-color: var(--accent-green);
+      color: var(--accent-green);
+    }
+
+    /* ============ ARCHITECTURE - FULL SCREEN ============ */
+    #architecture.section.active {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      padding-top: 56px;
+    }
+
+    .arch-header {
+      padding: 16px 24px;
+      background: rgba(10, 14, 20, 0.8);
+      border-bottom: 1px solid var(--glass-border);
+    }
+    .arch-header h1 { font-size: 24px; font-weight: 700; margin-bottom: 4px; }
+    .arch-header p { font-size: 13px; color: var(--text-secondary); }
+
+    .arch-fullscreen {
+      flex: 1;
+      position: relative;
+      background: radial-gradient(ellipse at center, rgba(139, 92, 246, 0.08) 0%, transparent 70%);
+      overflow: visible;
+    }
+
+    #neural-graph {
+      width: 100%;
+      height: 100%;
+    }
+
+    .graph-legend {
+      position: absolute;
+      bottom: 20px;
+      left: 20px;
+      display: flex;
+      gap: 20px;
+      padding: 14px 20px;
+      background: rgba(0, 0, 0, 0.8);
+      backdrop-filter: blur(10px);
+      border-radius: 12px;
+      border: 1px solid var(--glass-border);
+      font-size: 12px;
+      z-index: 10;
+    }
+    .legend-item { display: flex; align-items: center; gap: 8px; }
+    .legend-dot { width: 14px; height: 14px; border-radius: 50%; box-shadow: 0 0 10px currentColor; }
+    .legend-dot.device { background: var(--device-color); color: var(--device-color); }
+    .legend-dot.cloud { background: var(--cloud-color); color: var(--cloud-color); }
+    .legend-dot.hybrid { background: var(--hybrid-color); color: var(--hybrid-color); }
+    .legend-dot.orchestrator { background: var(--orchestrator-color); color: var(--orchestrator-color); }
+
+    .graph-controls {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      display: flex;
+      gap: 10px;
+      z-index: 10;
+    }
+    .graph-btn {
+      padding: 10px 16px;
+      background: rgba(0, 0, 0, 0.8);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--glass-border);
+      border-radius: 8px;
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .graph-btn:hover { background: var(--accent-purple); color: white; border-color: var(--accent-purple); }
+    .graph-btn.active { background: var(--accent-purple); color: white; }
+
+    /* ============ SPEECH BUBBLE (FIXED POSITION) ============ */
+    .speech-bubble {
+      position: fixed;
+      display: none;
+      min-width: 340px;
+      max-width: 440px;
+      background: rgba(15, 20, 28, 0.96);
+      backdrop-filter: blur(20px);
+      border: 2px solid var(--accent-purple);
+      border-radius: 16px;
+      padding: 0;
+      z-index: 2000;
+      box-shadow: 0 25px 80px rgba(0, 0, 0, 0.6), 0 0 60px rgba(139, 92, 246, 0.25);
+      animation: bubblePop 0.2s ease-out;
+      max-height: 80vh;
+      overflow: hidden;
+    }
+
+    .speech-bubble.device { border-color: var(--device-color); box-shadow: 0 25px 80px rgba(0, 0, 0, 0.6), 0 0 60px rgba(59, 130, 246, 0.25); }
+    .speech-bubble.cloud { border-color: var(--cloud-color); }
+    .speech-bubble.hybrid { border-color: var(--hybrid-color); box-shadow: 0 25px 80px rgba(0, 0, 0, 0.6), 0 0 60px rgba(6, 182, 212, 0.25); }
+    .speech-bubble.orchestrator { border-color: var(--orchestrator-color); box-shadow: 0 25px 80px rgba(0, 0, 0, 0.6), 0 0 60px rgba(245, 158, 11, 0.25); }
+
+    @keyframes bubblePop {
+      from { transform: scale(0.9); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .speech-bubble::before {
+      content: '';
+      position: absolute;
+      bottom: -14px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 0;
+      height: 0;
+      border-left: 16px solid transparent;
+      border-right: 16px solid transparent;
+      border-top: 16px solid var(--accent-purple);
+    }
+    .speech-bubble::after {
+      content: '';
+      position: absolute;
+      bottom: -10px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 0;
+      height: 0;
+      border-left: 14px solid transparent;
+      border-right: 14px solid transparent;
+      border-top: 14px solid rgba(15, 20, 28, 0.96);
+    }
+
+    .speech-bubble.device::before { border-top-color: var(--device-color); }
+    .speech-bubble.cloud::before { border-top-color: var(--cloud-color); }
+    .speech-bubble.hybrid::before { border-top-color: var(--hybrid-color); }
+    .speech-bubble.orchestrator::before { border-top-color: var(--orchestrator-color); }
+
+    .bubble-header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 18px 20px;
+      background: rgba(0, 0, 0, 0.4);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .bubble-icon { font-size: 38px; }
+    .bubble-title-group { flex: 1; }
+    .bubble-title { font-size: 18px; font-weight: 700; }
+    .bubble-type {
+      font-size: 10px;
+      padding: 4px 12px;
+      border-radius: 12px;
+      display: inline-block;
+      margin-top: 4px;
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+    .bubble-type.device { background: rgba(59, 130, 246, 0.2); color: var(--device-color); }
+    .bubble-type.cloud { background: rgba(139, 92, 246, 0.2); color: var(--cloud-color); }
+    .bubble-type.hybrid { background: rgba(6, 182, 212, 0.2); color: var(--hybrid-color); }
+    .bubble-type.orchestrator { background: rgba(245, 158, 11, 0.2); color: var(--orchestrator-color); }
+
+    .bubble-close {
+      width: 32px;
+      height: 32px;
+      background: rgba(255, 255, 255, 0.1);
+      border: none;
+      border-radius: 50%;
+      color: var(--text-secondary);
+      font-size: 18px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s;
+    }
+    .bubble-close:hover { background: var(--accent-red); color: white; }
+
+    .bubble-content { padding: 18px 20px; max-height: calc(80vh - 100px); overflow-y: auto; }
+
+    .bubble-section { margin-bottom: 18px; }
+    .bubble-section:last-child { margin-bottom: 0; }
+    .bubble-section-title {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: var(--accent-purple);
+      margin-bottom: 10px;
+      font-weight: 600;
+    }
+    .bubble-text { font-size: 13px; color: var(--text-secondary); line-height: 1.6; }
+
+    .bubble-connections { display: flex; flex-direction: column; gap: 6px; }
+    .bubble-connection {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      background: rgba(255, 255, 255, 0.04);
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-size: 12px;
+    }
+    .bubble-connection:hover { background: rgba(139, 92, 246, 0.15); transform: translateX(4px); }
+    .connection-arrow { font-size: 14px; }
+    .connection-arrow.in { color: var(--accent-green); }
+    .connection-arrow.out { color: var(--accent-blue); }
+    .connection-label { font-size: 10px; color: var(--text-tertiary); margin-left: auto; }
+
+    .bubble-tags { display: flex; flex-wrap: wrap; gap: 8px; }
+    .bubble-tag {
+      padding: 6px 12px;
+      border-radius: 16px;
+      font-size: 11px;
+      font-weight: 500;
+    }
+    .bubble-tag.tech { background: rgba(255, 255, 255, 0.08); color: var(--text-secondary); }
+    .bubble-tag.cost { background: rgba(34, 197, 94, 0.15); color: var(--accent-green); }
+    .bubble-tag.provider { background: rgba(139, 92, 246, 0.15); color: var(--accent-purple); }
+
+    .bubble-stats {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+    .bubble-stat {
+      padding: 12px;
+      background: rgba(255, 255, 255, 0.04);
+      border-radius: 8px;
+      text-align: center;
+    }
+    .bubble-stat-value { font-size: 16px; font-weight: 700; color: var(--accent-green); }
+    .bubble-stat-label { font-size: 9px; color: var(--text-tertiary); margin-top: 4px; text-transform: capitalize; }
+
+    /* ============ FINANCIAL ============ */
+    .financial-grid { display: grid; grid-template-columns: 1fr; gap: 32px; }
+    .calc-card { padding: 28px; }
+    .calc-title { font-size: 18px; font-weight: 600; margin-bottom: 24px; display: flex; align-items: center; gap: 10px; }
+    .slider-group { margin-bottom: 20px; }
+    .slider-header { display: flex; justify-content: space-between; margin-bottom: 10px; }
+    .slider-label { font-size: 13px; color: var(--text-secondary); }
+    .slider-value { font-size: 24px; font-weight: 700; color: var(--text-primary); }
+    .slider-track { position: relative; height: 8px; background: var(--bg-tertiary); border-radius: 4px; }
+    .slider-fill { position: absolute; left: 0; top: 0; height: 100%; background: linear-gradient(90deg, var(--accent-amber), var(--accent-green)); border-radius: 4px; pointer-events: none; }
+    input[type="range"] { width: 100%; height: 8px; -webkit-appearance: none; background: transparent; position: relative; z-index: 2; margin: 0; }
+    input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 20px; height: 20px; background: var(--accent-amber); border-radius: 50%; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,0.3); }
+
+    .results-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-top: 28px; }
+    .result-card { padding: 20px 16px; background: var(--bg-tertiary); border-radius: 10px; text-align: center; }
+    .result-label { font-size: 10px; text-transform: uppercase; letter-spacing: 1px; color: var(--text-tertiary); margin-bottom: 8px; }
+    .result-value { font-size: 28px; font-weight: 700; }
+    .result-value.revenue { color: var(--accent-green); }
+    .result-value.cost { color: var(--accent-amber); }
+    .result-value.profit { color: var(--accent-green); }
+    .result-value.margin { color: var(--accent-cyan); }
+    .result-value.breakeven { color: var(--accent-purple); }
+    .result-note { font-size: 10px; color: var(--text-tertiary); margin-top: 4px; }
+
+    .breakdown-section { margin-top: 40px; }
+    .breakdown-title { font-size: 18px; font-weight: 600; margin-bottom: 20px; display: flex; align-items: center; gap: 10px; }
+    .breakdown-table { width: 100%; border-collapse: collapse; }
+    .breakdown-table th { text-align: left; padding: 12px 16px; font-size: 10px; text-transform: uppercase; letter-spacing: 1px; color: var(--text-tertiary); border-bottom: 1px solid var(--glass-border); }
+    .breakdown-table td { padding: 14px 16px; font-size: 13px; border-bottom: 1px solid var(--glass-border); }
+    .type-badge { padding: 4px 10px; border-radius: 12px; font-size: 10px; font-weight: 600; }
+    .type-badge.device { background: rgba(59, 130, 246, 0.2); color: var(--device-color); }
+    .type-badge.cloud { background: rgba(139, 92, 246, 0.2); color: var(--cloud-color); }
+    .type-badge.hybrid { background: rgba(6, 182, 212, 0.2); color: var(--hybrid-color); }
+    .cost-bar { height: 6px; background: var(--bg-tertiary); border-radius: 3px; overflow: hidden; }
+    .cost-bar-fill { height: 100%; background: var(--accent-green); border-radius: 3px; }
+
+    .tiers-section { margin-top: 40px; }
+    .tiers-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-top: 20px; }
+    .tier-card { padding: 28px; border-radius: 12px; border: 1px solid var(--glass-border); background: var(--bg-card); position: relative; transition: all 0.3s; cursor: pointer; }
+    .tier-card:hover { transform: translateY(-4px); box-shadow: 0 12px 40px rgba(0,0,0,0.3); }
+    .tier-card.recommended { border-color: var(--accent-green); }
+    .tier-badge { position: absolute; top: -10px; left: 50%; transform: translateX(-50%); padding: 4px 12px; background: var(--accent-green); color: white; font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; border-radius: 10px; }
+    .tier-name { font-size: 18px; font-weight: 600; text-align: center; margin-bottom: 8px; }
+    .tier-price { text-align: center; margin-bottom: 20px; }
+    .tier-price-value { font-size: 36px; font-weight: 700; color: var(--accent-green); }
+    .tier-price-period { font-size: 14px; color: var(--text-tertiary); }
+    .tier-features { list-style: none; }
+    .tier-features li { padding: 8px 0; font-size: 13px; color: var(--text-secondary); display: flex; align-items: center; gap: 10px; }
+    .tier-features li::before { content: "✓"; color: var(--accent-green); font-weight: 700; }
+
+    .control-section { margin-top: 40px; }
+    .control-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 20px; }
+    .control-card { padding: 20px; background: var(--bg-card); border: 1px solid var(--glass-border); border-radius: 10px; cursor: pointer; transition: all 0.2s; }
+    .control-card:hover { border-color: var(--accent-purple); }
+    .control-icon { font-size: 24px; margin-bottom: 10px; }
+    .control-name { font-size: 14px; font-weight: 600; margin-bottom: 8px; }
+    .control-desc { font-size: 12px; color: var(--text-secondary); line-height: 1.5; }
+
+    /* ============ SECURITY ============ */
+    .security-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-top: 28px; }
+    .security-tier { padding: 24px; border-radius: 12px; background: var(--bg-card); border: 1px solid var(--glass-border); cursor: pointer; transition: all 0.3s; }
+    .security-tier:hover { transform: translateY(-4px); }
+    .security-tier-header { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+    .security-tier-icon { font-size: 28px; }
+    .security-tier-name { font-size: 16px; font-weight: 600; }
+    .security-features { list-style: none; }
+    .security-features li { padding: 6px 0; font-size: 12px; color: var(--text-secondary); display: flex; align-items: center; gap: 8px; }
+    .security-features li::before { content: "✓"; color: var(--accent-green); font-weight: 700; }
+
+    .policy-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 28px; }
+    .policy-card { padding: 20px; border-radius: 10px; text-align: center; cursor: pointer; transition: all 0.3s; }
+    .policy-card:hover { transform: scale(1.02); }
+    .policy-card.green { background: linear-gradient(135deg, rgba(34, 197, 94, 0.15), rgba(34, 197, 94, 0.05)); border: 2px solid var(--accent-green); }
+    .policy-card.yellow { background: linear-gradient(135deg, rgba(245, 158, 11, 0.15), rgba(245, 158, 11, 0.05)); border: 2px solid var(--accent-amber); }
+    .policy-card.red { background: linear-gradient(135deg, rgba(239, 68, 68, 0.15), rgba(239, 68, 68, 0.05)); border: 2px solid var(--accent-red); }
+    .policy-icon { font-size: 32px; margin-bottom: 10px; }
+    .policy-title { font-size: 14px; font-weight: 600; margin-bottom: 6px; }
+    .policy-desc { font-size: 12px; color: var(--text-secondary); }
+    .policy-examples { margin-top: 12px; text-align: left; display: none; }
+    .policy-card.expanded .policy-examples { display: block; }
+    .policy-example { font-size: 11px; color: var(--text-tertiary); padding: 4px 0; }
+
+    /* ============ UI PREVIEW ============ */
+    .ui-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px; margin-top: 28px; }
+    .ui-card { background: var(--bg-card); border: 1px solid var(--glass-border); border-radius: 12px; overflow: hidden; cursor: pointer; transition: all 0.3s; }
+    .ui-card:hover { transform: translateY(-4px); box-shadow: 0 12px 40px rgba(0,0,0,0.3); }
+    .ui-card.full-width { grid-column: 1 / -1; }
+    .ui-header { padding: 12px 16px; background: rgba(0, 0, 0, 0.4); border-bottom: 1px solid var(--glass-border); display: flex; align-items: center; gap: 8px; }
+    .ui-dots { display: flex; gap: 6px; }
+    .ui-dot { width: 12px; height: 12px; border-radius: 50%; }
+    .ui-dot.red { background: #ef4444; }
+    .ui-dot.yellow { background: #f59e0b; }
+    .ui-dot.green { background: #22c55e; }
+    .ui-title { flex: 1; text-align: center; font-size: 11px; color: var(--text-tertiary); }
+    .ui-body { padding: 20px; min-height: 250px; }
+
+    .dash-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 16px; }
+    .dash-stat { padding: 14px; background: var(--bg-tertiary); border-radius: 10px; cursor: pointer; transition: all 0.2s; }
+    .dash-stat:hover { background: rgba(139, 92, 246, 0.15); }
+    .dash-stat-value { font-size: 24px; font-weight: 700; }
+    .dash-stat-label { font-size: 10px; color: var(--text-tertiary); text-transform: uppercase; }
+
+    .emotional-panel { padding: 16px; background: linear-gradient(135deg, rgba(34, 197, 94, 0.08), rgba(16, 185, 129, 0.05)); border: 1px solid rgba(34, 197, 94, 0.2); border-radius: 10px; margin-bottom: 14px; }
+    .emotional-header { display: flex; align-items: center; justify-content: space-between; }
+    .emotional-title { font-size: 13px; font-weight: 600; display: flex; align-items: center; gap: 6px; }
+    .emotional-status { display: flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 16px; font-size: 11px; font-weight: 500; background: rgba(34, 197, 94, 0.2); color: var(--accent-green); }
+    .emotional-led { width: 8px; height: 8px; border-radius: 50%; background: var(--accent-green); box-shadow: 0 0 10px var(--accent-green); animation: pulse-led 2s infinite; }
+    @keyframes pulse-led { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+
+    .feed-item { padding: 12px 14px; background: var(--bg-tertiary); border-radius: 8px; border-left: 3px solid var(--text-tertiary); margin-bottom: 8px; font-size: 13px; }
+    .feed-item.answer { border-left-color: var(--accent-amber); }
+    .feed-item.task { border-left-color: var(--accent-blue); }
+    .feed-item-time { font-size: 9px; color: var(--text-tertiary); margin-top: 4px; }
+
+    /* ============ SETTINGS ============ */
+    .settings-grid { display: grid; grid-template-columns: 280px 1fr; gap: 24px; margin-top: 28px; }
+    .settings-nav { background: var(--bg-card); border: 1px solid var(--glass-border); border-radius: 12px; padding: 16px; }
+    .settings-nav-item { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 8px; cursor: pointer; transition: all 0.2s; margin-bottom: 4px; }
+    .settings-nav-item:hover { background: var(--bg-tertiary); }
+    .settings-nav-item.active { background: rgba(139, 92, 246, 0.15); color: var(--accent-purple); }
+    .settings-nav-icon { font-size: 18px; }
+    .settings-nav-label { font-size: 13px; font-weight: 500; }
+    .settings-content { background: var(--bg-card); border: 1px solid var(--glass-border); border-radius: 12px; padding: 24px; }
+    .settings-section-title { font-size: 18px; font-weight: 600; margin-bottom: 20px; display: flex; align-items: center; gap: 10px; }
+    .setting-item { display: flex; justify-content: space-between; align-items: center; padding: 16px 0; border-bottom: 1px solid var(--glass-border); }
+    .setting-info { flex: 1; }
+    .setting-name { font-size: 14px; font-weight: 500; margin-bottom: 4px; }
+    .setting-desc { font-size: 12px; color: var(--text-tertiary); }
+    .setting-control { margin-left: 20px; }
+    .toggle { width: 44px; height: 24px; background: var(--bg-tertiary); border-radius: 12px; position: relative; cursor: pointer; transition: all 0.2s; }
+    .toggle.on { background: var(--accent-green); }
+    .toggle::after { content: ''; position: absolute; top: 2px; left: 2px; width: 20px; height: 20px; background: white; border-radius: 50%; transition: all 0.2s; }
+    .toggle.on::after { left: 22px; }
+    .dropdown { padding: 8px 12px; background: var(--bg-tertiary); border: 1px solid var(--glass-border); border-radius: 6px; color: var(--text-primary); font-size: 12px; cursor: pointer; }
+
+    /* Sub-widgets */
+    .sub-widget { margin-top: 12px; border: 1px solid var(--glass-border); border-radius: 8px; overflow: hidden; }
+    .sub-widget-header { display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; background: var(--bg-tertiary); cursor: pointer; font-size: 12px; font-weight: 500; }
+    .sub-widget-header:hover { background: rgba(139, 92, 246, 0.1); }
+    .sub-widget-toggle { transition: transform 0.2s; }
+    .sub-widget.expanded .sub-widget-toggle { transform: rotate(180deg); }
+    .sub-widget-content { display: none; padding: 14px; font-size: 12px; color: var(--text-secondary); background: rgba(0, 0, 0, 0.2); }
+    .sub-widget.expanded .sub-widget-content { display: block; }
+
+    /* Responsive */
+    @media (max-width: 1200px) {
+      .tiers-grid, .security-grid, .policy-grid { grid-template-columns: 1fr; }
+      .results-grid { grid-template-columns: repeat(3, 1fr); }
+      .control-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 768px) {
+      .results-grid { grid-template-columns: repeat(2, 1fr); }
+      .ui-grid { grid-template-columns: 1fr; }
+      .settings-grid { grid-template-columns: 1fr; }
+      .dash-stats { grid-template-columns: repeat(2, 1fr); }
+      .hero { height: 320px; }
+      .hero-title { font-size: 32px; }
+      .hero-tagline { font-size: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <nav class="nav">
+    <div class="nav-inner">
+      <div class="nav-brand">
+        <span class="nav-logo">💡 LIGHTHAUS</span>
+        <span class="nav-version">V4.1</span>
+      </div>
+      <div class="nav-links">
+        <button class="nav-link active" data-section="about">About</button>
+        <button class="nav-link" data-section="architecture">Architecture</button>
+        <button class="nav-link" data-section="financial">Financial</button>
+        <button class="nav-link" data-section="security">Security</button>
+        <button class="nav-link" data-section="ui-preview">UI Preview</button>
+        <button class="nav-link" data-section="settings">Settings</button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Speech Bubble - FIXED position outside container -->
+  <div class="speech-bubble" id="speechBubble">
+    <div class="bubble-header">
+      <div class="bubble-icon" id="bubbleIcon">🎙️</div>
+      <div class="bubble-title-group">
+        <div class="bubble-title" id="bubbleTitle">Node Name</div>
+        <div class="bubble-type device" id="bubbleType">DEVICE</div>
+      </div>
+      <button class="bubble-close" onclick="closeBubble()">×</button>
+    </div>
+    <div class="bubble-content" id="bubbleContent"></div>
+  </div>
+
+  <div class="container">
+
+    <!-- ABOUT with HERO -->
+    <section id="about" class="section active">
+      <!-- HERO with lighthouse image -->
+      <div class="hero">
+        <img src="104A8211.jpg" alt="Lighthouse" class="hero-image" onerror="this.style.display='none'">
+        <div class="hero-overlay"></div>
+        <div class="hero-content">
+          <div class="hero-icon">💡</div>
+          <h1 class="hero-title">LIGHTHAUS</h1>
+          <p class="hero-tagline">Your AI-powered second brain. Capture every thought. Never forget again.</p>
+          <div class="hero-badges">
+            <span class="hero-badge">🎙️ You Control When It Listens</span>
+            <span class="hero-badge">🧠 Intelligent Extraction</span>
+            <span class="hero-badge">🔒 Privacy-First</span>
+            <span class="hero-badge validated">✅ Architecture Validated</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- The Problem & Solution -->
+      <div class="glass" style="padding: 32px; margin-bottom: 28px;">
+        <h2 style="margin-bottom: 20px; font-size: 26px;">The Leonardo da Vinci Problem</h2>
+        <p style="color: var(--text-secondary); margin-bottom: 24px; font-size: 18px; font-style: italic; border-left: 4px solid var(--accent-purple); padding-left: 20px; line-height: 1.7;">"Leonardo da Vinci filled over 7,000 pages with ideas, inventions, and observations. He designed helicopters, solar concentrators, and military tanks — centuries before the technology existed to build them. Most were lost or never acted upon. His notebooks were scattered across Europe after his death, and it took 400 years for scholars to piece together what one of history's greatest minds had been thinking."</p>
+        <p style="color: var(--text-secondary); margin-bottom: 20px; font-size: 15px; line-height: 1.7;">You're not Leonardo, but you might have his problem. How many brilliant ideas have you had in the shower, on a walk, or in a meeting — only to forget them by the time you could write them down? How many promises have you made and broken, not from bad intentions, but simply because the moment passed and the memory faded?</p>
+        <p style="color: var(--text-secondary); margin-bottom: 20px; font-size: 15px; line-height: 1.7;"><strong style="color: var(--accent-amber);">Lighthaus is the solution.</strong> A personal AI that listens when you want it to, extracts what matters, organizes it automatically, researches promising ideas in the background, and — most importantly — reminds you at the moment when context matters most. Someone mentions a name? Lighthaus quietly surfaces what you know about them. You make a promise? It's tracked. You have a novel idea? It's researched overnight.</p>
+        <p style="color: var(--text-secondary); font-size: 15px; line-height: 1.7;"><strong style="color: var(--accent-green);">Built for neurodivergent professionals</strong> — executives with ADHD, engineers with racing minds, creatives who think in spirals rather than lines — but valuable for anyone who generates more ideas than they can capture.</p>
+      </div>
+
+      <!-- Why Lighthaus is Different -->
+      <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px; margin-bottom: 28px;">
+        <div class="glass" style="padding: 28px;">
+          <h3 style="margin-bottom: 20px; display: flex; align-items: center; gap: 10px;">🏆 What Makes Lighthaus Different</h3>
+          <div style="display: flex; flex-direction: column; gap: 16px;">
+            <div style="padding: 16px; background: var(--bg-tertiary); border-radius: 10px; border-left: 3px solid var(--accent-green);">
+              <div style="font-weight: 600; margin-bottom: 6px; color: var(--accent-green);">User-Controlled Listening</div>
+              <div style="font-size: 13px; color: var(--text-secondary);">Unlike "always-on" assistants, Lighthaus only listens when YOU turn it on. One-click toggle in the menu bar. CEO having a sensitive conversation? Turn it off instantly. The control is always yours.</div>
+            </div>
+            <div style="padding: 16px; background: var(--bg-tertiary); border-radius: 10px; border-left: 3px solid var(--accent-purple);">
+              <div style="font-weight: 600; margin-bottom: 6px; color: var(--accent-purple);">Voiceprints Never Leave Your Device</div>
+              <div style="font-size: 13px; color: var(--text-secondary);">Speaker identification happens 100% on-device. Your voice fingerprint is NEVER uploaded to any cloud — BIPA and GDPR compliant by design, not as an afterthought.</div>
+            </div>
+            <div style="padding: 16px; background: var(--bg-tertiary); border-radius: 10px; border-left: 3px solid var(--accent-amber);">
+              <div style="font-weight: 600; margin-bottom: 6px; color: var(--accent-amber);">Proactive, Not Reactive</div>
+              <div style="font-size: 13px; color: var(--text-secondary);">Most AI assistants wait for you to ask. Lighthaus surfaces relevant context automatically — you mention a person, it shows what you know. You don't have to remember to ask.</div>
+            </div>
+            <div style="padding: 16px; background: var(--bg-tertiary); border-radius: 10px; border-left: 3px solid var(--accent-cyan);">
+              <div style="font-weight: 600; margin-bottom: 6px; color: var(--accent-cyan);">AI-Agnostic Architecture</div>
+              <div style="font-size: 13px; color: var(--text-secondary);">Choose your AI: Claude, ChatGPT, Gemini, or run local models. You're never locked into one provider. Switch at any time without losing your data.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="glass" style="padding: 28px;">
+          <h3 style="margin-bottom: 20px; display: flex; align-items: center; gap: 10px;">⚡ Core Capabilities</h3>
+          <div class="sub-widget" style="margin-top: 0;"><div class="sub-widget-header" onclick="toggleWidget(this)"><span>🎙️ On-Demand Listening</span><span class="sub-widget-toggle">▼</span></div><div class="sub-widget-content"><strong>You control when Lighthaus listens.</strong> Toggle on from the menu bar when you want to capture a meeting, brainstorm, or conversation. Toggle off with one click for private discussions. Stereo audio separation (system + mic), on-device speaker ID, and sub-500ms transcription. When it's off, it's completely off — no background listening, no ambient processing.</div></div>
+          <div class="sub-widget"><div class="sub-widget-header" onclick="toggleWidget(this)"><span>🧠 Intelligent Extraction</span><span class="sub-widget-toggle">▼</span></div><div class="sub-widget-content">AI identifies tasks, promises, ideas, and memories with per-field confidence scoring. High-confidence items (90%+) are auto-filed. Medium-confidence (70-89%) goes to a review queue. You always have final say.</div></div>
+          <div class="sub-widget"><div class="sub-widget-header" onclick="toggleWidget(this)"><span>🔍 Proactive Surfacing</span><span class="sub-widget-toggle">▼</span></div><div class="sub-widget-content">When someone's name is mentioned, Lighthaus instantly surfaces what you know — last interaction, open commitments, shared context. Uses semantic vector search to find related memories, not just keyword matches.</div></div>
+          <div class="sub-widget"><div class="sub-widget-header" onclick="toggleWidget(this)"><span>💚 Emotional Awareness</span><span class="sub-widget-toggle">▼</span></div><div class="sub-widget-content">Monitors your speech patterns (WPM, tone, sentiment) to detect stress or dysregulation. A gentle Green/Amber/Red indicator in the corner. All analysis happens 100% on-device — your emotional state is never sent to any cloud.</div></div>
+          <div class="sub-widget"><div class="sub-widget-header" onclick="toggleWidget(this)"><span>💡 Idea Research</span><span class="sub-widget-toggle">▼</span></div><div class="sub-widget-content">When you have a novel idea, Lighthaus can research it overnight — checking for existing patents, similar products, market potential. Wake up to a novelty score and research summary in your morning digest.</div></div>
+          <div class="sub-widget"><div class="sub-widget-header" onclick="toggleWidget(this)"><span>🚦 Policy Engine</span><span class="sub-widget-toggle">▼</span></div><div class="sub-widget-content">Every action is classified: Green (safe, auto-execute), Yellow (medium-risk, queued for review), Red (high-risk, requires explicit approval). You define the rules. Send an email? Red — requires confirmation. Create a calendar event? Yellow — notification only.</div></div>
+        </div>
+      </div>
+
+      <!-- Competitive Landscape -->
+      <div class="glass" style="padding: 28px;">
+        <h3 style="margin-bottom: 20px;">🎯 Why Not [Other Product]?</h3>
+        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px;">
+          <div style="padding: 20px; background: var(--bg-tertiary); border-radius: 10px;">
+            <div style="font-weight: 600; margin-bottom: 10px;">vs. OpenClaw / Moltbot</div>
+            <div style="font-size: 12px; color: var(--text-secondary); line-height: 1.6;">114K GitHub stars, but suffers from what security researchers call the "lethal trifecta": access to private data + exposure to untrusted content + ability to take actions. Hundreds of exposed instances. Users buying dedicated Mac Minis just to isolate the risk. <strong style="color: var(--accent-green);">Lighthaus is security-first by design.</strong></div>
+          </div>
+          <div style="padding: 20px; background: var(--bg-tertiary); border-radius: 10px;">
+            <div style="font-weight: 600; margin-bottom: 10px;">vs. Notion AI / Generic Assistants</div>
+            <div style="font-size: 12px; color: var(--text-secondary); line-height: 1.6;">They wait for you to ask. You have to remember you forgot something, then search for it. <strong style="color: var(--accent-amber);">Lighthaus is proactive</strong> — it surfaces context at the moment you need it, without you having to ask.</div>
+          </div>
+          <div style="padding: 20px; background: var(--bg-tertiary); border-radius: 10px;">
+            <div style="font-weight: 600; margin-bottom: 10px;">vs. Otter.ai / Transcription Tools</div>
+            <div style="font-size: 12px; color: var(--text-secondary); line-height: 1.6;">They give you a transcript. Then what? You still have to read it, extract action items, organize it. <strong style="color: var(--accent-purple);">Lighthaus does the thinking</strong> — extraction, classification, and organization happen automatically.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FINANCIAL -->
+    <section id="financial" class="section">
+      <div class="section-header">
+        <h1 class="section-title">Financial Model</h1>
+        <p class="section-subtitle">Adjust the sliders to model different scenarios. See break-even points and profitability.</p>
+      </div>
+      <div class="financial-grid">
+        <div class="calc-card glass">
+          <div class="calc-title">💰 Cost & Revenue Calculator</div>
+          <div class="slider-group">
+            <div class="slider-header"><span class="slider-label">Number of Users</span><span class="slider-value" id="usersValue">10,000</span></div>
+            <div class="slider-track"><div class="slider-fill" id="usersFill" style="width: 100%;"></div></div>
+            <input type="range" min="100" max="10000" value="10000" id="usersSlider" oninput="updateFinancials()">
+          </div>
+          <div class="slider-group">
+            <div class="slider-header"><span class="slider-label">Subscription Price ($/month)</span><span class="slider-value" id="priceValue">$49</span></div>
+            <div class="slider-track"><div class="slider-fill" id="priceFill" style="width: 50%;"></div></div>
+            <input type="range" min="19" max="99" value="49" id="priceSlider" oninput="updateFinancials()">
+          </div>
+          <div class="slider-group">
+            <div class="slider-header"><span class="slider-label">Cost Per User ($/month)</span><span class="slider-value" id="costValue">$16</span></div>
+            <div class="slider-track"><div class="slider-fill" id="costFill" style="width: 55%;"></div></div>
+            <input type="range" min="5" max="30" value="16" id="costSlider" oninput="updateFinancials()">
+          </div>
+          <div class="slider-group">
+            <div class="slider-header"><span class="slider-label">Fixed Costs ($/month)</span><span class="slider-value" id="fixedValue">$500</span></div>
+            <div class="slider-track"><div class="slider-fill" id="fixedFill" style="width: 10%;"></div></div>
+            <input type="range" min="100" max="5000" value="500" id="fixedSlider" oninput="updateFinancials()">
+          </div>
+          <div class="results-grid">
+            <div class="result-card"><div class="result-label">Monthly Revenue</div><div class="result-value revenue" id="revenueResult">$490,000</div></div>
+            <div class="result-card"><div class="result-label">Monthly Costs</div><div class="result-value cost" id="costsResult">$160,500</div></div>
+            <div class="result-card"><div class="result-label">Monthly Profit</div><div class="result-value profit" id="profitResult">$329,500</div><div class="result-note" id="profitNote">Profitable ✓</div></div>
+            <div class="result-card"><div class="result-label">Profit Margin</div><div class="result-value margin" id="marginResult">67%</div></div>
+            <div class="result-card"><div class="result-label">Break-Even</div><div class="result-value breakeven" id="breakevenResult">16</div><div class="result-note">users</div></div>
+          </div>
+        </div>
+
+        <div class="breakdown-section">
+          <div class="breakdown-title">📊 Cost Breakdown</div>
+          <table class="breakdown-table">
+            <thead><tr><th>Component</th><th>Type</th><th>Cost</th><th>% of Total</th><th>Can Limit?</th></tr></thead>
+            <tbody id="breakdownBody"></tbody>
+          </table>
+        </div>
+
+        <div class="tiers-section">
+          <div class="breakdown-title">📦 Subscription Tiers</div>
+          <div class="tiers-grid">
+            <div class="tier-card"><div class="tier-name">Starter</div><div class="tier-price"><span class="tier-price-value">$29</span><span class="tier-price-period">/mo</span></div><ul class="tier-features"><li>Unlimited local recording</li><li>Basic extraction</li><li>1,000 brain items</li><li>5 deep research/day</li></ul></div>
+            <div class="tier-card recommended"><div class="tier-badge">RECOMMENDED</div><div class="tier-name">Pro</div><div class="tier-price"><span class="tier-price-value">$49</span><span class="tier-price-period">/mo</span></div><ul class="tier-features"><li>Everything in Starter</li><li>Unlimited brain items</li><li>25 deep research/day</li><li>Morning digest</li></ul></div>
+            <div class="tier-card"><div class="tier-name">Enterprise</div><div class="tier-price"><span class="tier-price-value">$99</span><span class="tier-price-period">/mo</span></div><ul class="tier-features"><li>Everything in Pro</li><li>Unlimited research</li><li>Self-hosted option</li><li>SSO/SAML</li></ul></div>
+          </div>
+        </div>
+
+        <div class="control-section">
+          <div class="breakdown-title">⚠️ Cost Control Strategies</div>
+          <div class="control-grid">
+            <div class="control-card"><div class="control-icon">📦</div><div class="control-name">Local-First</div><div class="control-desc">Whisper.cpp + Llama 3.2 3B on-device. Zero cost for 60-70%.</div></div>
+            <div class="control-card"><div class="control-icon">📊</div><div class="control-name">Usage Caps</div><div class="control-desc">Limit expensive features by tier.</div></div>
+            <div class="control-card"><div class="control-icon">⚡</div><div class="control-name">Smart Batching</div><div class="control-desc">Batch extractions every 2-3 mins.</div></div>
+            <div class="control-card"><div class="control-icon">🔇</div><div class="control-name">VAD Gating</div><div class="control-desc">Only process speech segments.</div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECURITY -->
+    <section id="security" class="section">
+      <div class="section-header">
+        <h1 class="section-title">Security</h1>
+        <p class="section-subtitle">Privacy-first architecture with Policy Engine. Click any element for details.</p>
+      </div>
+      <h3 style="margin-bottom: 14px;">🚦 Policy Engine</h3>
+      <div class="policy-grid">
+        <div class="policy-card green" onclick="togglePolicy(this)"><div class="policy-icon">🟢</div><div class="policy-title">Auto-Execute (Green)</div><div class="policy-desc">Safe actions run immediately</div><div class="policy-examples"><div class="policy-example">• Save task to local DB</div><div class="policy-example">• Generate daily digest</div><div class="policy-example">• Search brain</div></div></div>
+        <div class="policy-card yellow" onclick="togglePolicy(this)"><div class="policy-icon">🟡</div><div class="policy-title">Review Queue (Yellow)</div><div class="policy-desc">Medium-risk needs notification</div><div class="policy-examples"><div class="policy-example">• Create calendar event</div><div class="policy-example">• Draft email</div><div class="policy-example">• Set reminder</div></div></div>
+        <div class="policy-card red" onclick="togglePolicy(this)"><div class="policy-icon">🔴</div><div class="policy-title">Explicit Approval (Red)</div><div class="policy-desc">High-risk requires confirmation</div><div class="policy-examples"><div class="policy-example">• Send email</div><div class="policy-example">• Post to social media</div><div class="policy-example">• Delete items</div></div></div>
+      </div>
+      <h3 style="margin: 40px 0 14px;">🔐 Security Tiers</h3>
+      <div class="security-grid">
+        <div class="security-tier"><div class="security-tier-header"><div class="security-tier-icon">🔵</div><div class="security-tier-name">Standard</div></div><ul class="security-features"><li>OAuth 2.0 + PKCE</li><li>TLS 1.3 in transit</li><li>AES-256 at rest</li><li>API keys in keychain</li></ul></div>
+        <div class="security-tier"><div class="security-tier-header"><div class="security-tier-icon">🟣</div><div class="security-tier-name">Enhanced</div></div><ul class="security-features"><li>Everything in Standard</li><li>E2E encryption</li><li>Biometric unlock</li><li>On-device voiceprints</li></ul></div>
+        <div class="security-tier"><div class="security-tier-header"><div class="security-tier-icon">🟢</div><div class="security-tier-name">Enterprise</div></div><ul class="security-features"><li>Everything in Enhanced</li><li>Zero-knowledge</li><li>Self-hosted option</li><li>SOC 2 Type II</li></ul></div>
+      </div>
+      <h3 style="margin: 40px 0 14px;">☁️ Cloud Providers</h3>
+      <div class="glass" style="padding: 24px;">
+        <table class="breakdown-table">
+          <thead><tr><th>Service</th><th>Provider</th><th>Data Sent</th><th>Cost</th></tr></thead>
+          <tbody>
+            <tr><td>🎙️ Cloud Transcription</td><td>OpenAI Whisper</td><td>Audio (speech only)</td><td>$3.50/mo</td></tr>
+            <tr><td>🧠 LLM Extraction</td><td>Anthropic Claude</td><td>Transcripts</td><td>$5.00/mo</td></tr>
+            <tr><td>🧬 Embeddings</td><td>OpenAI</td><td>Text vectors</td><td>$2.00/mo</td></tr>
+            <tr><td>🔮 Vector DB</td><td>Supabase</td><td>Encrypted data</td><td>$1.50/mo</td></tr>
+            <tr><td>🔄 Sync</td><td>PowerSync</td><td>Change events</td><td>$1.00/mo</td></tr>
+            <tr><td>👤 Speaker ID</td><td><strong>LOCAL ONLY</strong></td><td>Nothing</td><td>$0</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- UI PREVIEW -->
+    <section id="ui-preview" class="section">
+      <div class="section-header">
+        <h1 class="section-title">UI Preview</h1>
+        <p class="section-subtitle">Interactive mockups of the Lighthaus interface.</p>
+      </div>
+      <div class="ui-grid">
+        <div class="ui-card full-width">
+          <div class="ui-header"><div class="ui-dots"><div class="ui-dot red"></div><div class="ui-dot yellow"></div><div class="ui-dot green"></div></div><div class="ui-title">LIGHTHAUS — Dashboard</div></div>
+          <div class="ui-body">
+            <div class="dash-stats">
+              <div class="dash-stat"><div class="dash-stat-value" style="color: var(--accent-blue);">12</div><div class="dash-stat-label">Tasks</div></div>
+              <div class="dash-stat"><div class="dash-stat-value" style="color: var(--accent-amber);">5</div><div class="dash-stat-label">Promises</div></div>
+              <div class="dash-stat"><div class="dash-stat-value" style="color: var(--accent-green);">23</div><div class="dash-stat-label">Ideas</div></div>
+              <div class="dash-stat"><div class="dash-stat-value" style="color: var(--accent-purple);">847</div><div class="dash-stat-label">Memories</div></div>
+            </div>
+            <div class="emotional-panel">
+              <div class="emotional-header"><div class="emotional-title">💚 Emotional Health</div><div class="emotional-status"><div class="emotional-led"></div>Calm & Focused</div></div>
+            </div>
+            <div style="padding: 14px; background: linear-gradient(135deg, rgba(139, 92, 246, 0.1), rgba(99, 102, 241, 0.08)); border: 1px solid rgba(139, 92, 246, 0.2); border-radius: 10px;">
+              <div style="font-size: 11px; color: var(--accent-purple); margin-bottom: 6px;">🧠 Ask Lighthaus</div>
+              <div style="display: flex; gap: 8px;">
+                <input type="text" placeholder="What did I promise Sarah about the budget?" style="flex: 1; padding: 10px 14px; background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; color: white; font-size: 13px;">
+                <button style="padding: 10px 18px; background: linear-gradient(135deg, var(--accent-purple), var(--accent-blue)); border: none; border-radius: 8px; color: white; font-weight: 600; cursor: pointer;">Ask</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="ui-card">
+          <div class="ui-header"><div class="ui-dots"><div class="ui-dot red"></div><div class="ui-dot yellow"></div><div class="ui-dot green"></div></div><div class="ui-title">Infinite Loop</div></div>
+          <div class="ui-body">
+            <div class="feed-item answer"><strong>Sarah mentioned →</strong> You promised to call her back<div class="feed-item-time">10:34 AM</div></div>
+            <div class="feed-item task"><strong>📋 Task:</strong> Review Q1 budget by tomorrow<div class="feed-item-time">10:32 AM</div></div>
+            <div class="feed-item">"...meeting went really well..."<div class="feed-item-time">10:25 AM</div></div>
+          </div>
+        </div>
+        <div class="ui-card">
+          <div class="ui-header"><div class="ui-dots"><div class="ui-dot red"></div><div class="ui-dot yellow"></div><div class="ui-dot green"></div></div><div class="ui-title">Brain View</div></div>
+          <div class="ui-body">
+            <div style="padding: 12px; background: var(--bg-tertiary); border-radius: 8px; border-left: 3px solid var(--accent-blue); margin-bottom: 8px;"><span style="font-size: 9px; background: var(--bg-secondary); padding: 2px 6px; border-radius: 3px;">TASK</span><div style="font-size: 13px; margin-top: 6px;">Review Q1 budget proposal</div></div>
+            <div style="padding: 12px; background: var(--bg-tertiary); border-radius: 8px; border-left: 3px solid var(--accent-amber); margin-bottom: 8px;"><span style="font-size: 9px; background: var(--bg-secondary); padding: 2px 6px; border-radius: 3px;">PROMISE</span><div style="font-size: 13px; margin-top: 6px;">Call Sarah about the contract</div></div>
+            <div style="padding: 12px; background: var(--bg-tertiary); border-radius: 8px; border-left: 3px solid var(--accent-green);"><span style="font-size: 9px; background: var(--bg-secondary); padding: 2px 6px; border-radius: 3px;">IDEA</span><div style="font-size: 13px; margin-top: 6px;">Automate reports with Claude API</div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SETTINGS -->
+    <section id="settings" class="section">
+      <div class="section-header">
+        <h1 class="section-title">Settings</h1>
+        <p class="section-subtitle">Configure Lighthaus behavior, privacy, and integrations.</p>
+      </div>
+      <div class="settings-grid">
+        <div class="settings-nav">
+          <div class="settings-nav-item active" onclick="showSettings('general')"><span class="settings-nav-icon">⚙️</span><span class="settings-nav-label">General</span></div>
+          <div class="settings-nav-item" onclick="showSettings('audio')"><span class="settings-nav-icon">🎙️</span><span class="settings-nav-label">Audio</span></div>
+          <div class="settings-nav-item" onclick="showSettings('privacy')"><span class="settings-nav-icon">🔒</span><span class="settings-nav-label">Privacy</span></div>
+          <div class="settings-nav-item" onclick="showSettings('extraction')"><span class="settings-nav-icon">🧠</span><span class="settings-nav-label">AI</span></div>
+          <div class="settings-nav-item" onclick="showSettings('integrations')"><span class="settings-nav-icon">🔌</span><span class="settings-nav-label">Integrations</span></div>
+          <div class="settings-nav-item" onclick="showSettings('notifications')"><span class="settings-nav-icon">🔔</span><span class="settings-nav-label">Notifications</span></div>
+        </div>
+        <div class="settings-content" id="settingsContent"></div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- ARCHITECTURE - OUTSIDE container for full-screen -->
+  <section id="architecture" class="section">
+    <div class="arch-header">
+      <h1>Neural Architecture</h1>
+      <p>Click any node to see details. Drag nodes to rearrange.</p>
+    </div>
+    <div class="arch-fullscreen">
+      <div id="neural-graph"></div>
+      <div class="graph-legend">
+        <div class="legend-item"><div class="legend-dot device"></div> On-Device</div>
+        <div class="legend-item"><div class="legend-dot cloud"></div> Cloud</div>
+        <div class="legend-item"><div class="legend-dot hybrid"></div> Hybrid</div>
+        <div class="legend-item"><div class="legend-dot orchestrator"></div> Core</div>
+      </div>
+      <div class="graph-controls">
+        <button class="graph-btn" onclick="resetGraph()">Reset Layout</button>
+        <button class="graph-btn" id="connectionsBtn" onclick="toggleAllConnections()">Show All Links</button>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    // ARCHITECTURE DATA
+    const nodes = [
+      { id: 'capture', name: 'Audio Capture', icon: '🎙️', type: 'device', description: 'Native audio with stereo separation. L=system, R=mic.', tech: ['AVFoundation', 'WASAPI'], cost: 'Free', provider: 'Local', details: { latency: '<10ms', format: 'PCM 16-bit' } },
+      { id: 'vad', name: 'VAD Filter', icon: '📊', type: 'device', description: 'Voice Activity Detection filters silence. 60-80% cost savings.', tech: ['WebRTC VAD', 'Silero'], cost: 'Free', provider: 'Local', details: { savings: '60-80%' } },
+      { id: 'aec', name: 'Echo Cancel', icon: '🔊', type: 'device', description: 'NLMS adaptive filter removes echo bleed.', tech: ['NLMS', 'Adaptive filter'], cost: 'Free', provider: 'Local', details: { attenuation: '>30dB' } },
+      { id: 'speaker-id', name: 'Speaker ID', icon: '👤', type: 'device', description: 'On-device voiceprint. NEVER uploaded. BIPA/GDPR compliant.', tech: ['MFCC', 'ECAPA-TDNN'], cost: 'Free', provider: 'Local (Privacy)', details: { accuracy: '94%' } },
+      { id: 'transcription', name: 'Transcription', icon: '📝', type: 'hybrid', description: 'Local Whisper.cpp (60%) + Cloud Whisper API (40%).', tech: ['Whisper.cpp', 'OpenAI Whisper'], cost: '$3.50/mo', provider: 'OpenAI', details: { local: '60%', cloud: '40%' } },
+      { id: 'local-models', name: 'Local AI', icon: '🤖', type: 'device', description: 'Llama 3.2 3B for routine extraction at zero cost.', tech: ['Llama 3.2 3B', 'llama.cpp'], cost: 'Free', provider: 'Local', details: { model: '3B params' } },
+      { id: 'orchestrator', name: 'ORCHESTRATOR', icon: '🧠', type: 'orchestrator', description: 'Central router. NO business logic — only delegates.', tech: ['Event-driven', 'Service registry'], cost: 'Minimal', provider: 'Self-hosted', details: { uptime: '99.9%' } },
+      { id: 'intel', name: 'Intel Service', icon: '🧪', type: 'hybrid', description: 'Extracts tasks, promises, ideas with confidence scoring.', tech: ['Claude API', 'Custom NER'], cost: '$5/mo', provider: 'Anthropic', details: { accuracy: '92%+' } },
+      { id: 'cloud-llm', name: 'Cloud LLM', icon: '☁️', type: 'cloud', description: 'Claude 3.5 Sonnet for complex reasoning.', tech: ['Claude 3.5', 'GPT-4 fallback'], cost: 'Included', provider: 'Anthropic', details: { context: '200K' } },
+      { id: 'data-local', name: 'Local SQLite', icon: '💾', type: 'device', description: 'Offline-first. Encrypted with SQLCipher. FTS5 search.', tech: ['better-sqlite3', 'SQLCipher'], cost: 'Free', provider: 'Local', details: { encryption: 'AES-256' } },
+      { id: 'sync', name: 'Sync Engine', icon: '🔄', type: 'hybrid', description: 'PowerSync handles SQLite↔Postgres automatically.', tech: ['PowerSync', 'CRDT'], cost: '$1/mo', provider: 'PowerSync', details: { conflicts: 'Auto' } },
+      { id: 'vector-db', name: 'Vector DB', icon: '🔮', type: 'cloud', description: 'Supabase pgvector for semantic search.', tech: ['pgvector', 'HNSW'], cost: '$1.50/mo', provider: 'Supabase', details: { dims: '1536' } },
+      { id: 'embeddings', name: 'Embeddings', icon: '🧬', type: 'cloud', description: 'OpenAI text-embedding-3-small for vectors.', tech: ['text-embedding-3-small'], cost: '$2/mo', provider: 'OpenAI', details: { dims: '1536' } },
+      { id: 'policy', name: 'Policy Engine', icon: '🚦', type: 'device', description: 'Green/Yellow/Red classification. Learns from corrections.', tech: ['Rule-based', 'Adaptive'], cost: 'Free', provider: 'Local', details: { green: 'Auto', red: 'Confirm' } },
+      { id: 'dashboard', name: 'Dashboard', icon: '📱', type: 'device', description: 'Infinite Loop, Brain view, Idea Center. ADHD-optimized.', tech: ['React', 'Electron'], cost: 'Free', provider: 'Local', details: { platform: 'Electron' } },
+      { id: 'emotional', name: 'Emotional', icon: '💚', type: 'device', description: 'Tracks stress via WPM, tone, MFCC. 100% local.', tech: ['WPM analysis', 'MFCC'], cost: 'Free', provider: 'Local', details: { privacy: '100% local' } },
+      { id: 'ideas', name: 'Ideas Service', icon: '💡', type: 'hybrid', description: 'Detects ideas, researches feasibility, scores novelty.', tech: ['Perplexity API'], cost: '$2.50/mo', provider: 'Perplexity', details: { cap: '25/day' } },
+      { id: 'integrations', name: 'Integrations', icon: '🔌', type: 'cloud', description: 'OAuth to email, calendar, task managers. 18+ MCP tools.', tech: ['OAuth 2.0', 'MCP'], cost: 'Included', provider: 'Various', details: { tools: '18+' } },
+      { id: 'voice-io', name: 'Voice I/O', icon: '🗣️', type: 'hybrid', description: 'Two-way voice with smart TTS.', tech: ['System TTS', 'OpenAI TTS'], cost: 'Free-$5', provider: 'OpenAI', details: { smart_read: 'Yes' } }
+    ];
+
+    const links = [
+      { source: 'capture', target: 'vad', label: 'Raw audio' },
+      { source: 'capture', target: 'aec', label: 'Stereo' },
+      { source: 'vad', target: 'transcription', label: 'Speech' },
+      { source: 'aec', target: 'transcription', label: 'Clean' },
+      { source: 'aec', target: 'speaker-id', label: 'Voice' },
+      { source: 'speaker-id', target: 'transcription', label: 'Labels' },
+      { source: 'transcription', target: 'local-models', label: 'Transcript' },
+      { source: 'transcription', target: 'intel', label: 'Complex' },
+      { source: 'local-models', target: 'orchestrator', label: 'Simple' },
+      { source: 'intel', target: 'orchestrator', label: 'Extractions' },
+      { source: 'intel', target: 'cloud-llm', label: 'Complex' },
+      { source: 'cloud-llm', target: 'intel', label: 'Response' },
+      { source: 'orchestrator', target: 'data-local', label: 'Write' },
+      { source: 'orchestrator', target: 'policy', label: 'Actions' },
+      { source: 'orchestrator', target: 'emotional', label: 'State' },
+      { source: 'data-local', target: 'sync', label: 'Changes' },
+      { source: 'sync', target: 'vector-db', label: 'Sync' },
+      { source: 'data-local', target: 'embeddings', label: 'Text' },
+      { source: 'embeddings', target: 'vector-db', label: 'Vectors' },
+      { source: 'vector-db', target: 'orchestrator', label: 'Search' },
+      { source: 'policy', target: 'integrations', label: 'Approved' },
+      { source: 'policy', target: 'dashboard', label: 'Queue' },
+      { source: 'orchestrator', target: 'dashboard', label: 'UI' },
+      { source: 'orchestrator', target: 'ideas', label: 'Ideas' },
+      { source: 'ideas', target: 'cloud-llm', label: 'Research' },
+      { source: 'dashboard', target: 'voice-io', label: 'TTS' },
+      { source: 'voice-io', target: 'orchestrator', label: 'Voice' },
+      { source: 'capture', target: 'emotional', label: 'Audio' },
+      { source: 'transcription', target: 'emotional', label: 'Sentiment' }
+    ];
+
+    let simulation, svg, nodeElements, linkElements, selectedNode = null, showAllLinks = false, graphInitialized = false;
+    const bubble = document.getElementById('speechBubble');
+
+    // LAZY INITIALIZATION - only init graph when Architecture tab is clicked
+    function initGraph() {
+      if (graphInitialized) return; // Already initialized
+
+      const container = document.getElementById('neural-graph');
+      if (!container) return;
+
+      const width = container.clientWidth || window.innerWidth;
+      const height = container.clientHeight || (window.innerHeight - 120);
+
+      if (width < 100 || height < 100) {
+        // Container not visible yet, try again
+        setTimeout(initGraph, 100);
+        return;
+      }
+
+      graphInitialized = true;
+      console.log('Initializing graph with dimensions:', width, height);
+
+      svg = d3.select('#neural-graph').append('svg').attr('width', width).attr('height', height);
+
+      // Glow filter
+      const defs = svg.append('defs');
+      const filter = defs.append('filter').attr('id', 'glow');
+      filter.append('feGaussianBlur').attr('stdDeviation', '4').attr('result', 'coloredBlur');
+      const feMerge = filter.append('feMerge');
+      feMerge.append('feMergeNode').attr('in', 'coloredBlur');
+      feMerge.append('feMergeNode').attr('in', 'SourceGraphic');
+
+      // Arrow marker
+      defs.append('marker').attr('id', 'arrowhead').attr('viewBox', '-0 -5 10 10').attr('refX', 50).attr('refY', 0).attr('orient', 'auto').attr('markerWidth', 8).attr('markerHeight', 8).append('path').attr('d', 'M 0,-5 L 10,0 L 0,5').attr('fill', 'rgba(139, 92, 246, 0.6)');
+
+      linkElements = svg.append('g').selectAll('line').data(links).enter().append('line')
+        .attr('stroke', 'rgba(139, 92, 246, 0.25)')
+        .attr('stroke-width', 2)
+        .attr('marker-end', 'url(#arrowhead)');
+
+      const nodeGroup = svg.append('g').selectAll('g').data(nodes).enter().append('g')
+        .attr('cursor', 'pointer')
+        .call(d3.drag().on('start', dragStarted).on('drag', dragged).on('end', dragEnded))
+        .on('click', (event, d) => { event.stopPropagation(); toggleBubble(d, event); });
+
+      // Outer glow
+      nodeGroup.append('circle').attr('r', 55).attr('fill', 'transparent').attr('stroke', d => getTypeColor(d.type)).attr('stroke-width', 1).attr('stroke-opacity', 0.3);
+
+      // Main circle - LARGE
+      nodeGroup.append('circle').attr('r', 46).attr('fill', d => getTypeColor(d.type)).attr('fill-opacity', 0.15).attr('stroke', d => getTypeColor(d.type)).attr('stroke-width', 3);
+
+      // Icon - LARGE
+      nodeGroup.append('text').attr('text-anchor', 'middle').attr('dy', '0.35em').attr('font-size', '30px').text(d => d.icon);
+
+      // Label
+      nodeGroup.append('text').attr('text-anchor', 'middle').attr('dy', '72px').attr('font-size', '11px').attr('fill', '#fff').attr('font-weight', '600').text(d => d.name);
+
+      nodeElements = nodeGroup;
+
+      simulation = d3.forceSimulation(nodes)
+        .force('link', d3.forceLink(links).id(d => d.id).distance(160))
+        .force('charge', d3.forceManyBody().strength(-500))
+        .force('center', d3.forceCenter(width / 2, height / 2))
+        .force('collision', d3.forceCollide().radius(80))
+        .on('tick', ticked);
+
+      svg.on('click', closeBubble);
+    }
+
+    function getTypeColor(type) {
+      return { device: '#3b82f6', cloud: '#8b5cf6', hybrid: '#06b6d4', orchestrator: '#f59e0b' }[type] || '#666';
+    }
+
+    function ticked() {
+      linkElements.attr('x1', d => d.source.x).attr('y1', d => d.source.y).attr('x2', d => d.target.x).attr('y2', d => d.target.y);
+      nodeElements.attr('transform', d => `translate(${d.x},${d.y})`);
+    }
+
+    function dragStarted(event, d) { if (!event.active) simulation.alphaTarget(0.3).restart(); d.fx = d.x; d.fy = d.y; }
+    function dragged(event, d) { d.fx = event.x; d.fy = event.y; closeBubble(); }
+    function dragEnded(event, d) { if (!event.active) simulation.alphaTarget(0); d.fx = null; d.fy = null; }
+
+    function toggleBubble(node, event) {
+      if (selectedNode === node && bubble.style.display !== 'none') { closeBubble(); return; }
+      selectedNode = node;
+
+      linkElements.attr('stroke', d => (d.source.id === node.id || d.target.id === node.id) ? getTypeColor(node.type) : 'rgba(139, 92, 246, 0.1)').attr('stroke-width', d => (d.source.id === node.id || d.target.id === node.id) ? 4 : 2);
+
+      document.getElementById('bubbleIcon').textContent = node.icon;
+      document.getElementById('bubbleTitle').textContent = node.name;
+      document.getElementById('bubbleType').textContent = node.type.toUpperCase();
+      document.getElementById('bubbleType').className = 'bubble-type ' + node.type;
+      bubble.className = 'speech-bubble ' + node.type;
+
+      const incoming = links.filter(l => l.target.id === node.id);
+      const outgoing = links.filter(l => l.source.id === node.id);
+
+      let content = `
+        <div class="bubble-section"><div class="bubble-section-title">Description</div><div class="bubble-text">${node.description}</div></div>
+        <div class="bubble-section"><div class="bubble-section-title">Connections</div><div class="bubble-connections">
+          ${incoming.map(l => { const s = nodes.find(n => n.id === l.source.id); return `<div class="bubble-connection" onclick="event.stopPropagation(); selectNodeById('${s.id}')"><span class="connection-arrow in">←</span>${s.icon} ${s.name}<span class="connection-label">${l.label}</span></div>`; }).join('')}
+          ${outgoing.map(l => { const t = nodes.find(n => n.id === l.target.id); return `<div class="bubble-connection" onclick="event.stopPropagation(); selectNodeById('${t.id}')"><span class="connection-arrow out">→</span>${t.icon} ${t.name}<span class="connection-label">${l.label}</span></div>`; }).join('')}
+        </div></div>
+        <div class="bubble-section"><div class="bubble-section-title">Technology</div><div class="bubble-tags">${node.tech.map(t => `<span class="bubble-tag tech">${t}</span>`).join('')}</div></div>
+        <div class="bubble-section"><div class="bubble-tags"><span class="bubble-tag cost">💰 ${node.cost}</span><span class="bubble-tag provider">🏢 ${node.provider}</span></div></div>
+        ${node.details ? `<div class="bubble-section"><div class="bubble-section-title">Metrics</div><div class="bubble-stats">${Object.entries(node.details).map(([k, v]) => `<div class="bubble-stat"><div class="bubble-stat-value">${v}</div><div class="bubble-stat-label">${k.replace(/_/g, ' ')}</div></div>`).join('')}</div></div>` : ''}
+      `;
+      document.getElementById('bubbleContent').innerHTML = content;
+
+      const archContainer = document.querySelector('.arch-fullscreen');
+      const containerRect = archContainer.getBoundingClientRect();
+      const nodeViewportX = containerRect.left + node.x;
+      const nodeViewportY = containerRect.top + node.y;
+      const bubbleWidth = 400;
+      let left = nodeViewportX - bubbleWidth / 2;
+      let top = nodeViewportY - 500;
+      if (left < 10) left = 10;
+      if (left + bubbleWidth > window.innerWidth - 10) left = window.innerWidth - bubbleWidth - 10;
+      if (top < 70) top = nodeViewportY + 70;
+
+      bubble.style.left = left + 'px';
+      bubble.style.top = top + 'px';
+      bubble.style.display = 'block';
+    }
+
+    function closeBubble() {
+      bubble.style.display = 'none';
+      selectedNode = null;
+      if (linkElements && !showAllLinks) linkElements.attr('stroke', 'rgba(139, 92, 246, 0.25)').attr('stroke-width', 2);
+    }
+
+    function selectNodeById(id) {
+      const node = nodes.find(n => n.id === id);
+      if (node) toggleBubble(node);
+    }
+
+    function resetGraph() { if (simulation) simulation.alpha(1).restart(); closeBubble(); }
+    function toggleAllConnections() {
+      showAllLinks = !showAllLinks;
+      document.getElementById('connectionsBtn').classList.toggle('active', showAllLinks);
+      if (linkElements) linkElements.attr('stroke', showAllLinks ? 'rgba(139, 92, 246, 0.5)' : 'rgba(139, 92, 246, 0.25)');
+    }
+
+    // FINANCIAL
+    const breakdownData = [
+      { name: '🎙️ Transcription (Local)', type: 'device', cost: '$0', pct: 60, limit: 'N/A' },
+      { name: '☁️ Transcription (Cloud)', type: 'cloud', cost: '$3.50', pct: 22, limit: '✓ VAD' },
+      { name: '🧠 AI Extraction', type: 'hybrid', cost: '$5.00', pct: 31, limit: '✓ Batching' },
+      { name: '🧬 Embeddings', type: 'cloud', cost: '$2.00', pct: 13, limit: '✓ Batch' },
+      { name: '🔮 Vector DB', type: 'cloud', cost: '$1.50', pct: 9, limit: '✓ Limits' },
+      { name: '🔄 Sync', type: 'hybrid', cost: '$1.00', pct: 6, limit: 'Fixed' },
+      { name: '💡 Ideas', type: 'cloud', cost: '$2.50', pct: 16, limit: '✓ Caps' },
+      { name: '🖥️ Infra', type: 'cloud', cost: '$0.50', pct: 3, limit: 'Fixed' }
+    ];
+
+    function renderBreakdown() {
+      document.getElementById('breakdownBody').innerHTML = breakdownData.map(d => `<tr><td>${d.name}</td><td><span class="type-badge ${d.type}">${d.type.toUpperCase()}</span></td><td>${d.cost}</td><td><div class="cost-bar" style="width:100px;"><div class="cost-bar-fill" style="width:${d.pct}%;"></div></div></td><td>${d.limit}</td></tr>`).join('');
+    }
+
+    function updateFinancials() {
+      const users = parseInt(document.getElementById('usersSlider').value);
+      const price = parseInt(document.getElementById('priceSlider').value);
+      const costPerUser = parseInt(document.getElementById('costSlider').value);
+      const fixedCosts = parseInt(document.getElementById('fixedSlider').value);
+
+      document.getElementById('usersValue').textContent = users.toLocaleString();
+      document.getElementById('priceValue').textContent = '$' + price;
+      document.getElementById('costValue').textContent = '$' + costPerUser;
+      document.getElementById('fixedValue').textContent = '$' + fixedCosts.toLocaleString();
+
+      document.getElementById('usersFill').style.width = ((users / 10000) * 100) + '%';
+      document.getElementById('priceFill').style.width = (((price - 19) / 80) * 100) + '%';
+      document.getElementById('costFill').style.width = (((costPerUser - 5) / 25) * 100) + '%';
+      document.getElementById('fixedFill').style.width = ((fixedCosts / 5000) * 100) + '%';
+
+      const revenue = users * price;
+      const totalCosts = (users * costPerUser) + fixedCosts;
+      const profit = revenue - totalCosts;
+      const margin = revenue > 0 ? Math.round((profit / revenue) * 100) : 0;
+      const breakeven = Math.ceil(fixedCosts / (price - costPerUser));
+
+      document.getElementById('revenueResult').textContent = '$' + revenue.toLocaleString();
+      document.getElementById('costsResult').textContent = '$' + totalCosts.toLocaleString();
+      document.getElementById('profitResult').textContent = '$' + profit.toLocaleString();
+      document.getElementById('profitNote').textContent = profit >= 0 ? 'Profitable ✓' : 'Loss ✗';
+      document.getElementById('profitResult').style.color = profit >= 0 ? 'var(--accent-green)' : 'var(--accent-red)';
+      document.getElementById('marginResult').textContent = margin + '%';
+      document.getElementById('breakevenResult').textContent = breakeven.toLocaleString();
+    }
+
+    // UI
+    function toggleWidget(h) { h.parentElement.classList.toggle('expanded'); }
+    function togglePolicy(c) { c.classList.toggle('expanded'); }
+    function toggleSetting(t) { t.classList.toggle('on'); }
+
+    // SETTINGS
+    const settingsData = {
+      general: { title: '⚙️ General', items: [
+        { name: 'Auto-start on login', desc: 'Launch automatically', type: 'toggle', on: true },
+        { name: 'Menu bar mode', desc: 'Run in menu bar', type: 'toggle', on: true },
+        { name: 'Theme', desc: 'Dark or light', type: 'dropdown', options: ['Dark', 'Light', 'System'] }
+      ]},
+      audio: { title: '🎙️ Audio', items: [
+        { name: 'Auto-record', desc: 'Begin on launch', type: 'toggle', on: false },
+        { name: 'System audio', desc: 'Capture calls/videos', type: 'toggle', on: true },
+        { name: 'Local transcription', desc: 'Use Whisper.cpp', type: 'toggle', on: true }
+      ]},
+      privacy: { title: '🔒 Privacy', items: [
+        { name: 'Biometric unlock', desc: 'TouchID/FaceID', type: 'toggle', on: true },
+        { name: 'E2E encryption', desc: 'Before cloud sync', type: 'toggle', on: true },
+        { name: 'Local voiceprints', desc: 'Never upload', type: 'toggle', on: true }
+      ]},
+      extraction: { title: '🧠 AI', items: [
+        { name: 'Auto-extract tasks', desc: 'Detect and save', type: 'toggle', on: true },
+        { name: 'Auto-extract promises', desc: 'Track commitments', type: 'toggle', on: true },
+        { name: 'LLM provider', desc: 'AI model', type: 'dropdown', options: ['Claude', 'GPT-4', 'Local'] }
+      ]},
+      integrations: { title: '🔌 Integrations', items: [
+        { name: 'Google Calendar', desc: 'Create events', type: 'toggle', on: true },
+        { name: 'Gmail', desc: 'Draft emails', type: 'toggle', on: false },
+        { name: 'Slack', desc: 'Post to channels', type: 'toggle', on: false }
+      ]},
+      notifications: { title: '🔔 Notifications', items: [
+        { name: 'Task reminders', desc: 'Due dates', type: 'toggle', on: true },
+        { name: 'Promise alerts', desc: 'Commitments', type: 'toggle', on: true },
+        { name: 'Morning digest', desc: 'Daily summary', type: 'toggle', on: true }
+      ]}
+    };
+
+    function showSettings(category) {
+      document.querySelectorAll('.settings-nav-item').forEach(i => i.classList.remove('active'));
+      event.target.closest('.settings-nav-item').classList.add('active');
+      const cat = settingsData[category];
+      document.getElementById('settingsContent').innerHTML = `
+        <div class="settings-section-title">${cat.title}</div>
+        ${cat.items.map(s => `<div class="setting-item"><div class="setting-info"><div class="setting-name">${s.name}</div><div class="setting-desc">${s.desc}</div></div><div class="setting-control">${s.type === 'toggle' ? `<div class="toggle ${s.on ? 'on' : ''}" onclick="toggleSetting(this)"></div>` : `<select class="dropdown">${s.options.map(o => `<option>${o}</option>`).join('')}</select>`}</div></div>`).join('')}
+      `;
+    }
+
+    // NAV - with lazy graph init
+    document.querySelectorAll('.nav-link').forEach(link => {
+      link.addEventListener('click', () => {
+        document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+        document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+        link.classList.add('active');
+        document.getElementById(link.dataset.section).classList.add('active');
+        closeBubble();
+
+        // LAZY INIT: If switching to architecture, init the graph
+        if (link.dataset.section === 'architecture') {
+          setTimeout(initGraph, 50); // Small delay to ensure section is visible
+        }
+      });
+    });
+
+    // INIT
+    document.addEventListener('DOMContentLoaded', () => {
+      updateFinancials();
+      renderBreakdown();
+      showSettings('general');
+      // Don't init graph here - do it lazily when tab is clicked
+    });
+
+    // Handle resize
+    window.addEventListener('resize', () => {
+      if (!graphInitialized) return;
+      const container = document.getElementById('neural-graph');
+      const svgEl = container.querySelector('svg');
+      if (svgEl && container.clientWidth > 0) {
+        svgEl.setAttribute('width', container.clientWidth);
+        svgEl.setAttribute('height', container.clientHeight);
+        simulation.force('center', d3.forceCenter(container.clientWidth / 2, container.clientHeight / 2));
+        simulation.alpha(0.3).restart();
+      }
+    });
+
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeBubble(); });
+  </script>
+</body>
+</html>
